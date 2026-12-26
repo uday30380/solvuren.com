@@ -13,9 +13,14 @@ export default function NotFound() {
         description="The page you requested could not be found on Solvuren Healthcare Solutions."
       />
       <section className="mx-auto max-w-2xl px-5 sm:px-8 py-24 text-center flex flex-col items-center gap-6">
-        <span className="font-display text-[64px] leading-none font-bold tabular-nums text-primary-navy/20">
-          404
-        </span>
+        <div
+          className="rounded-md border border-outline bg-surface-white px-8 py-5 mb-1"
+          style={{ boxShadow: '0 8px 0 #E4ECEF, 0 20px 40px rgba(0,38,74,0.08)' }}
+        >
+          <span className="font-display text-[56px] sm:text-[64px] leading-none font-bold tabular-nums text-primary-navy">
+            404
+          </span>
+        </div>
         <span className="eyebrow">Page Not Found</span>
         <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-primary-navy">
           We couldn&apos;t find that page

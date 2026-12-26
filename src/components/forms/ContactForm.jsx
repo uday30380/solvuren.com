@@ -251,9 +251,9 @@ export function ContactForm() {
           onChange={handleChange('subject')}
           aria-invalid={Boolean(errors.subject)}
           aria-describedby={errors.subject ? 'contactSubject-error' : undefined}
-          className={inputBase('subject')}
+          className={`${inputBase('subject')} pr-10 truncate`}
         >
-          <option value="">-- Select a Subject --</option>
+          <option value="">Select subject</option>
           {subjectOptions.map((subject) => (
             <option key={subject} value={subject}>
               {subject}

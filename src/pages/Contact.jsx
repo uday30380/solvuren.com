@@ -4,7 +4,39 @@ import { SeoHead } from '../components/common/SeoHead';
 import { Reveal } from '../components/common/Reveal';
 import { ContactForm } from '../components/forms/ContactForm';
 import { ConsultationCta } from '../components/sections/ConsultationCta';
+import { Mini3DShield } from '../components/visuals/Mini3DWidgets';
 import { useSiteContent } from '../context/SiteContentContext';
+
+function renderDetailValue(type, value) {
+  if (!value) return null;
+  const isPlaceholder = value.includes('[');
+  if (!isPlaceholder && type === 'email') {
+    return (
+      <a
+        href={`mailto:${value.trim()}`}
+        className="font-body text-body-md text-primary-navy hover:text-teal-deep transition-colors break-words"
+      >
+        {value}
+      </a>
+    );
+  }
+  if (!isPlaceholder && type === 'phone') {
+    const cleanPhone = value.replace(/[^+\d]/g, '');
+    return (
+      <a
+        href={`tel:${cleanPhone}`}
+        className="font-body text-body-md text-primary-navy hover:text-teal-deep transition-colors break-words"
+      >
+        {value}
+      </a>
+    );
+  }
+  return (
+    <span className="font-body text-body-md text-primary-navy break-words">
+      {value}
+    </span>
+  );
+}
 
 export default function Contact() {
   const { content } = useSiteContent();
@@ -12,14 +44,16 @@ export default function Contact() {
   const settings = content.settings || {};
 
   const details = [
-    { label: 'Company Email', value: settings.email, Icon: Mail },
-    { label: 'Phone Number', value: settings.phone, Icon: Phone },
+    { type: 'email', label: 'Company Email', value: settings.email, Icon: Mail },
+    { type: 'phone', label: 'Phone Number', value: settings.phone, Icon: Phone },
     {
+      type: 'address',
       label: 'Business Address',
       value: settings.addressDetailed || settings.address,
       Icon: MapPin,
     },
     {
+      type: 'hours',
       label: 'Business Hours',
       value: settings.hoursDetailed || settings.hours,
       Icon: Clock,
@@ -38,9 +72,15 @@ export default function Contact() {
       />
 
       {c.heroVisible !== false && (
-        <section className="bg-surface-white border-b border-outline py-14 lg:py-20">
+        <section
+          className="border-b border-outline py-12 lg:py-16"
+          style={{
+            background:
+              'radial-gradient(circle at 80% 30%, rgba(2,150,136,0.08), transparent 46%), #FFFFFF',
+          }}
+        >
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <Reveal immediate className="flex flex-col gap-5 max-w-3xl">
+            <Reveal immediate className="flex flex-col gap-3 max-w-2xl">
               {c.heroEyebrow && <span className="eyebrow">{c.heroEyebrow}</span>}
               {c.heroHeading && (
                 <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-primary-navy text-balance">
@@ -57,45 +97,43 @@ export default function Contact() {
         </section>
       )}
 
-      <section className="bg-background-mist py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <section className="bg-background-mist py-14 lg:py-20 border-b border-outline">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {hasLeftColumn && (
-            <Reveal className="lg:col-span-5 flex flex-col gap-8">
+            <Reveal className="lg:col-span-5 flex flex-col gap-5">
               {c.channelsVisible !== false && details.length > 0 && (
-                <div>
+                <div className="flex flex-col gap-3">
                   {c.channelsHeading && (
-                    <h2 className="font-headline text-headline-md text-primary-navy mb-5">
+                    <h2 className="font-headline text-headline-md text-primary-navy mb-1">
                       {c.channelsHeading}
                     </h2>
                   )}
-                  <div className="border-t border-outline">
-                    {details.map(({ label, value, Icon }) => (
-                      <div
-                        key={label}
-                        className="flex items-start gap-4 border-b border-outline py-5"
-                      >
-                        <Icon
-                          className="h-5 w-5 text-primary-teal shrink-0 mt-0.5"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <div className="flex flex-col gap-0.5">
-                          <span className="font-label text-label-sm uppercase tracking-[0.08em] text-text-secondary">
-                            {label}
-                          </span>
-                          <span className="font-body text-body-md text-primary-navy break-words">
-                            {value}
-                          </span>
-                        </div>
+                  {details.map(({ type, label, value, Icon }) => (
+                    <div
+                      key={label}
+                      className="flex items-start gap-3.5 rounded-md border border-outline bg-surface-white px-5 py-4"
+                      style={{ boxShadow: '0 4px 0 #E4ECEF, 0 8px 18px rgba(0,38,74,0.04)' }}
+                    >
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-teal-tint text-teal-deep mt-0.5">
+                        <Icon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                      </span>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="font-label text-[11px] uppercase tracking-[0.08em] text-text-secondary">
+                          {label}
+                        </span>
+                        {renderDetailValue(type, value)}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {c.mapVisible !== false && (
+              {c.mapVisible !== false ? (
                 c.mapEmbedUrl ? (
-                  <div className="border border-outline bg-surface-white rounded-sm overflow-hidden aspect-[16/10]">
+                  <div
+                    className="border border-outline bg-surface-white rounded-md overflow-hidden aspect-[16/10]"
+                    style={{ boxShadow: '0 6px 0 #E4ECEF, 0 16px 32px rgba(0,38,74,0.06)' }}
+                  >
                     <iframe
                       title={c.mapTitle || 'Office location map'}
                       src={c.mapEmbedUrl}
@@ -105,12 +143,8 @@ export default function Contact() {
                     />
                   </div>
                 ) : (
-                  <div className="border border-outline bg-surface-white rounded-sm p-8 flex flex-col items-center justify-center text-center gap-3 min-h-[200px]">
-                    <Map
-                      className="h-7 w-7 text-primary-teal"
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                    />
+                  <div className="border border-outline bg-surface-white rounded-md p-7 flex flex-col items-center justify-center text-center gap-2.5 min-h-[180px]">
+                    <Map className="h-7 w-7 text-primary-teal" strokeWidth={1.6} aria-hidden="true" />
                     {c.mapTitle && (
                       <h3 className="font-title text-title-md font-semibold text-primary-navy">
                         {c.mapTitle}
@@ -123,6 +157,13 @@ export default function Contact() {
                     )}
                   </div>
                 )
+              ) : (
+                <div className="rounded-md bg-primary-navy p-1.5 mt-1">
+                  <Mini3DShield
+                    title="Private Support"
+                    subtitle="No Patient Records Needed"
+                  />
+                </div>
               )}
             </Reveal>
           )}
@@ -131,15 +172,16 @@ export default function Contact() {
             delay={0.06}
             className={`${
               hasLeftColumn ? 'lg:col-span-7' : 'lg:col-span-8 lg:col-start-3'
-            } bg-surface-white border border-outline border-t-[3px] border-t-primary-navy rounded-sm p-6 sm:p-10`}
+            } bg-surface-white border border-outline border-t-[4px] border-t-primary-teal rounded-md p-6 sm:p-10`}
+            style={{ boxShadow: '0 8px 0 #E4ECEF, 0 24px 48px rgba(0,38,74,0.08)' }}
           >
             {c.formTitle && (
-              <h2 className="font-headline text-headline-md text-primary-navy mb-2">
+              <h2 className="font-headline text-headline-md text-primary-navy mb-1.5">
                 {c.formTitle}
               </h2>
             )}
             {c.formSubtitle && (
-              <p className="font-body text-body-sm text-text-secondary mb-7">{c.formSubtitle}</p>
+              <p className="font-body text-body-sm text-text-secondary mb-6">{c.formSubtitle}</p>
             )}
             <ContactForm />
           </Reveal>
@@ -148,7 +190,7 @@ export default function Contact() {
 
       {c.ctaVisible !== false && (
         <ConsultationCta
-          variant="dark"
+          variant="light"
           title={c.ctaTitle}
           description={c.ctaDescription}
           primaryLabel={c.ctaPrimaryLabel}

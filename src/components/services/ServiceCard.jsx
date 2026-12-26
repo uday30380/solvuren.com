@@ -3,34 +3,36 @@ import { ArrowRight, Check } from 'lucide-react';
 import { DynamicIcon } from '../common/IconMap';
 
 /**
- * Architectural open-ledger service cell designed to sit inside a hairline grid.
- * Avoids nested boxy card soup while maintaining clear scanability and strong hierarchy.
+ * Elevated 3D-rimmed service card used across the Services directory.
  */
 export function ServiceCard({ service, index = 0, variant = 'home' }) {
   const isDetailed = variant === 'services';
   const numLabel = String(index + 1).padStart(2, '0');
+  const highlights = Array.isArray(service.bulletHighlights)
+    ? service.bulletHighlights.slice(0, 3)
+    : [];
 
   return (
-    <article className="group relative flex h-full flex-col justify-between gap-7 bg-surface-white p-7 sm:p-8 border-r border-b border-outline transition-colors duration-state-change hover:bg-[#FCFDFE]">
-      {/* Subtle top teal bar draws smoothly across on hover */}
+    <article
+      className="group relative flex h-full flex-col justify-between gap-6 rounded-md border border-outline bg-surface-white p-6 sm:p-7 transition-all duration-200 hover:-translate-y-1.5 hover:border-primary-teal"
+      style={{ boxShadow: '0 6px 0 #E4ECEF, 0 16px 32px rgba(0,38,74,0.06)' }}
+    >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-primary-teal origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] rounded-t-md bg-gradient-to-r from-primary-navy to-primary-teal opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-sm bg-teal-tint text-teal-deep group-hover:bg-primary-navy group-hover:text-teal-bright transition-colors">
+            <DynamicIcon name={service.icon} className="h-5 w-5" strokeWidth={1.85} />
+          </span>
           <span className="font-label text-label-sm tabular-nums text-text-secondary">
             {numLabel}
           </span>
-          <DynamicIcon
-            name={service.icon}
-            className="h-5 w-5 text-primary-teal shrink-0"
-            strokeWidth={1.75}
-          />
         </div>
 
-        <header className="flex flex-col gap-1.5">
+        <header className="flex flex-col gap-1">
           {isDetailed ? (
             <h2 className="font-headline text-title-lg text-primary-navy group-hover:text-teal-deep transition-colors">
               {service.title}
@@ -40,18 +42,18 @@ export function ServiceCard({ service, index = 0, variant = 'home' }) {
               {service.title}
             </h3>
           )}
-          <p className="font-label text-label-sm uppercase tracking-[0.08em] text-text-secondary">
+          <p className="font-label text-[11px] uppercase tracking-[0.09em] text-teal-deep">
             {isDetailed ? service.servicesPageSubtitle : service.cardSubtitle}
           </p>
         </header>
 
-        {isDetailed ? (
-          <ul className="flex flex-col gap-2.5 font-body text-body-sm text-text-secondary pt-1">
-            {service.bulletHighlights.map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
+        {isDetailed && highlights.length > 0 ? (
+          <ul className="flex flex-col gap-2 font-body text-body-sm text-text-secondary">
+            {highlights.map((item) => (
+              <li key={item} className="flex items-start gap-2">
                 <Check
                   className="h-4 w-4 text-primary-teal shrink-0 mt-0.5"
-                  strokeWidth={2.2}
+                  strokeWidth={2.3}
                   aria-hidden="true"
                 />
                 <span>{item}</span>
@@ -59,20 +61,20 @@ export function ServiceCard({ service, index = 0, variant = 'home' }) {
             ))}
           </ul>
         ) : (
-          <p className="font-body text-body-md text-text-secondary leading-relaxed">
+          <p className="font-body text-body-sm text-text-secondary leading-relaxed">
             {service.cardDescription}
           </p>
         )}
       </div>
 
-      <footer className="pt-2">
+      <footer className="pt-3 border-t border-outline/80">
         <Link
-          to={service.path}
-          className="inline-flex items-center gap-2 font-label text-label-md text-primary-navy group-hover:text-teal-deep transition-colors duration-state-change"
+          to={service.path || `/services/${service.slug}`}
+          className="inline-flex items-center gap-2 font-label text-label-md text-primary-navy group-hover:text-teal-deep transition-colors"
         >
           <span>Learn More</span>
           <ArrowRight
-            className="h-4 w-4 transition-transform duration-state-change group-hover:translate-x-1"
+            className="h-4 w-4 transition-transform group-hover:translate-x-1"
             aria-hidden="true"
           />
         </Link>

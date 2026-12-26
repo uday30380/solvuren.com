@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 
-export function Reveal({ children, className = '', delay = 0, immediate = false }) {
+export function Reveal({ children, className = '', style, delay = 0, immediate = false }) {
   if (immediate) {
     return (
       <motion.div
@@ -8,6 +8,7 @@ export function Reveal({ children, className = '', delay = 0, immediate = false 
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay, ease: [0.2, 0, 0, 1] }}
         className={className}
+        style={style}
       >
         {children}
       </motion.div>
@@ -21,6 +22,7 @@ export function Reveal({ children, className = '', delay = 0, immediate = false 
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.25, delay, ease: [0.2, 0, 0, 1] }}
       className={className}
+      style={style}
     >
       {children}
     </motion.div>

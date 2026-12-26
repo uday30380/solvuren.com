@@ -64,7 +64,7 @@ export const DEFAULT_SITE_CONTENT = {
       image: '/images/hero_healthcare_admin.jpg',
       imageAlt: 'Healthcare billing specialists working inside a clean modern office',
       imageCaption: '',
-      highlights: ['Clean Bills', 'Faster Payments', 'HIPAA-Aligned'],
+      highlights: ['Clean Bills', 'Faster Payments', 'Your Software'],
     },
     standards: {
       visible: false,
@@ -100,7 +100,7 @@ export const DEFAULT_SITE_CONTENT = {
       eyebrow: '',
       heading: 'Why Choose Solvuren?',
       description:
-        'We work as your trusted billing and coding team. When you call or message, you speak directly to real billing experts — not bots. We follow up on every claim carefully so your clinic gets paid fully and on time, with clear pricing and zero hidden fees.',
+        'Direct billing specialists inside your clinic software — clear pricing, zero hidden fees, and careful claim follow-ups.',
       linkLabel: 'Read More',
       linkTo: '/about',
       items: [

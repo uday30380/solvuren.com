@@ -5,7 +5,7 @@ export function ServiceFaq({ faqs = [] }) {
   if (!faqs.length) return null;
 
   return (
-    <section className="bg-background-mist py-16 lg:py-20 border-b border-outline">
+    <section className="bg-background-mist py-14 lg:py-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
         <Reveal className="lg:col-span-4 flex flex-col gap-3">
           <span className="eyebrow">Common Questions</span>

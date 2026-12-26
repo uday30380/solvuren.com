@@ -262,9 +262,9 @@ export function ConsultationForm({ compact = false }) {
           onChange={handleChange('monthlyRevenue')}
           aria-invalid={Boolean(errors.monthlyRevenue)}
           aria-describedby={errors.monthlyRevenue ? 'monthlyRevenue-error' : undefined}
-          className={inputBase('monthlyRevenue', 'px-4')}
+          className={inputBase('monthlyRevenue', 'pl-4 pr-10 truncate')}
         >
-          <option value="">-- Select Monthly Revenue --</option>
+          <option value="">Select range</option>
           {revenueOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
@@ -418,9 +418,9 @@ export function ConsultationForm({ compact = false }) {
           onChange={handleChange('practiceSpecialty')}
           aria-invalid={Boolean(errors.practiceSpecialty)}
           aria-describedby={errors.practiceSpecialty ? 'practiceSpecialty-error' : undefined}
-          className={inputBase('practiceSpecialty', 'px-4')}
+          className={inputBase('practiceSpecialty', 'pl-4 pr-10 truncate')}
         >
-          <option value="">-- Select Practice Specialty --</option>
+          <option value="">Select specialty</option>
           {specialtyOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
