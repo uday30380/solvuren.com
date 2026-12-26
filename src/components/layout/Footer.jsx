@@ -6,7 +6,8 @@ import { isSafeUrl } from '../../utils/validation';
 export function Footer() {
   const year = new Date().getFullYear();
   const { content } = useSiteContent();
-  const { settings, services } = content;
+  const { settings, services, home } = content;
+  const showStaffingLink = home?.staffing?.visible !== false;
 
   const companyLinks = Array.isArray(settings.footerCompanyLinks)
     ? settings.footerCompanyLinks
@@ -65,6 +66,16 @@ export function Footer() {
                 {settings.footerServicesHeading || 'Services'}
               </h3>
               <ul className="flex flex-col gap-2.5 font-body text-body-sm text-navy-soft">
+                {showStaffingLink && (
+                  <li>
+                    <Link
+                      to="/services/medical-coding-staffing"
+                      className="hover:text-on-primary-navy transition-colors duration-state-change"
+                    >
+                      Coding Staffing &amp; Consulting
+                    </Link>
+                  </li>
+                )}
                 {serviceLinks.map((service) => (
                   <li key={service.id || service.slug}>
                     <Link

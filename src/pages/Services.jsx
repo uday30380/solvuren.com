@@ -3,6 +3,7 @@ import { SeoHead } from '../components/common/SeoHead';
 import { Reveal } from '../components/common/Reveal';
 import { ServiceCard } from '../components/services/ServiceCard';
 import { ConsultationCta } from '../components/sections/ConsultationCta';
+import { CodingStaffingSection } from '../components/sections/CodingStaffingSection';
 import { RcmDonut3D } from '../components/visuals/RcmDonut3D';
 import { useSiteContent } from '../context/SiteContentContext';
 
@@ -48,7 +49,10 @@ export default function Services() {
         </section>
       )}
 
-      {/* 2. ELEVATED 3x2 SERVICE GRID */}
+      {/* 2. FEATURED: CERTIFIED MEDICAL CODING STAFFING & CONSULTING */}
+      <CodingStaffingSection />
+
+      {/* 3. ELEVATED 3x2 SERVICE GRID */}
       {serviceItems.length > 0 && (
         <section className="bg-background-mist py-14 lg:py-20 border-b border-outline">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
