@@ -56,7 +56,7 @@ export function RcmDonut3D({ services = [] }) {
     if (prefersReduced || paused || list.length <= 1) return undefined;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % list.length);
-    }, 1000);
+    }, 2000);
     return () => window.clearInterval(timer);
   }, [prefersReduced, paused, list.length]);
 
@@ -197,7 +197,7 @@ export function RcmDonut3D({ services = [] }) {
             className={`h-2 w-2 rounded-full ${paused ? 'bg-primary-navy' : 'bg-primary-teal animate-pulse'}`}
             aria-hidden="true"
           />
-          {paused ? 'Paused — move mouse away to resume' : 'Auto-cycling every 1s — hover to pause'}
+          {paused ? 'Paused — move mouse away to resume' : 'Auto-cycling — hover to pause'}
         </span>
       </motion.div>
 
@@ -270,6 +270,23 @@ export function RcmDonut3D({ services = [] }) {
               <span>Explore Service</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+
+            {!prefersReduced && list.length > 1 && (
+              <div className="h-[3px] w-full overflow-hidden rounded-full bg-outline/60 mt-1" aria-hidden="true">
+                {paused ? (
+                  <div className="h-full w-full bg-primary-teal/40" />
+                ) : (
+                  <motion.div
+                    key={`donut-prog-${safeIndex}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 2, ease: 'linear' }}
+                    style={{ transformOrigin: '0% 50%' }}
+                    className="h-full w-full bg-primary-teal"
+                  />
+                )}
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

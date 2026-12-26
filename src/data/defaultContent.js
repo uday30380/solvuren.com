@@ -130,7 +130,7 @@ export const DEFAULT_SITE_CONTENT = {
       linkTo: '/services',
     },
     process: {
-      visible: false,
+      visible: true,
       eyebrow: 'How It Works',
       heading: 'Simple 4-Step Setup',
       steps: [

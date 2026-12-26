@@ -172,8 +172,7 @@ export default function Contact() {
             delay={0.06}
             className={`${
               hasLeftColumn ? 'lg:col-span-7' : 'lg:col-span-8 lg:col-start-3'
-            } bg-surface-white border border-outline border-t-[4px] border-t-primary-teal rounded-md p-6 sm:p-10`}
-            style={{ boxShadow: '0 8px 0 #E4ECEF, 0 24px 48px rgba(0,38,74,0.08)' }}
+            } bg-surface-white border border-outline border-t-[4px] border-t-primary-teal rounded-md p-6 sm:p-10 shadow-[0_18px_42px_rgba(0,38,74,0.06)]`}
           >
             {c.formTitle && (
               <h2 className="font-headline text-headline-md text-primary-navy mb-1.5">

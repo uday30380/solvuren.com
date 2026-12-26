@@ -82,8 +82,7 @@ export default function Consultation() {
           <Reveal
             immediate
             delay={0.06}
-            className="lg:col-span-7 bg-surface-white border border-outline border-t-[4px] border-t-primary-teal p-6 sm:p-10 rounded-md"
-            style={{ boxShadow: '0 8px 0 #E4ECEF, 0 24px 48px rgba(0,38,74,0.08)' }}
+            className="lg:col-span-7 bg-surface-white border border-outline border-t-[4px] border-t-primary-teal p-6 sm:p-10 rounded-md shadow-[0_18px_42px_rgba(0,38,74,0.06)]"
           >
             {c.formTitle && (
               <h2 className="font-headline text-headline-md text-primary-navy mb-1.5">

@@ -22,8 +22,7 @@ export default function PrivacyPolicy() {
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
           <Reveal
             immediate
-            className="border border-outline border-t-[4px] border-t-primary-teal bg-surface-white rounded-md p-8 sm:p-12 flex flex-col gap-10"
-            style={{ boxShadow: '0 8px 0 #E4ECEF, 0 24px 48px rgba(0,38,74,0.06)' }}
+            className="border border-outline border-t-[4px] border-t-primary-teal bg-surface-white rounded-md p-8 sm:p-12 flex flex-col gap-10 shadow-[0_18px_40px_rgba(0,38,74,0.06)]"
           >
             <header className="border-b border-outline pb-6 flex flex-col gap-3">
               {doc.eyebrow && <span className="eyebrow">{doc.eyebrow}</span>}

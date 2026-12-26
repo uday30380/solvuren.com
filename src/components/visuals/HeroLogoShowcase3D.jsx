@@ -40,7 +40,7 @@ export function HeroLogoShowcase3D() {
     if (prefersReduced || paused || services.length <= 1) return undefined;
     const timer = window.setInterval(() => {
       setAutoIdx((prev) => (prev + 1) % services.length);
-    }, 1000);
+    }, 2000);
     return () => window.clearInterval(timer);
   }, [prefersReduced, paused, services.length]);
 

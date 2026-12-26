@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRight, Check, Lock, Minus } from 'lucide-react';
 import { Layout } from '../components/layout/Layout';
 import { SeoHead } from '../components/common/SeoHead';
 import { BrandLogo } from '../components/common/BrandLogo';
@@ -10,8 +10,21 @@ import { ConsultationCta } from '../components/sections/ConsultationCta';
 import { HeroLogoShowcase3D } from '../components/visuals/HeroLogoShowcase3D';
 import { BenefitStack3D } from '../components/visuals/BenefitStack3D';
 import { RcmDonut3D } from '../components/visuals/RcmDonut3D';
+import { CycleFlow3D } from '../components/visuals/CycleFlow3D';
 import { Mini3DShield } from '../components/visuals/Mini3DWidgets';
 import { useSiteContent } from '../context/SiteContentContext';
+
+const BEFORE_POINTS = [
+  'Hours lost chasing unpaid claims',
+  'Frequent coding mistakes and rejections',
+  'Late evenings catching up on visit notes',
+];
+
+const AFTER_POINTS = [
+  'Daily follow-up on every pending bill',
+  'Clean claims checked before sending',
+  'Doctors focus fully on patient care',
+];
 
 export default function Home() {
   const { content } = useSiteContent();
@@ -21,6 +34,8 @@ export default function Home() {
   const hero = home.hero || {};
   const whyChoose = home.whyChoose || {};
   const servicesSection = home.servicesSection || {};
+  const process = home.process || {};
+  const processSteps = Array.isArray(process.steps) ? process.steps : [];
   const specialtiesSection = home.specialtiesSection || {};
   const security = home.security || {};
   const cta = home.cta || {};
@@ -36,7 +51,7 @@ export default function Home() {
         }
       />
 
-      {/* 1. LOGO + COMPANY INTRO + 3D ORBITAL HERO (NO INLINE FORM) */}
+      {/* 1. CLEAN LOGO + COMPANY INTRO + 3D ORBITAL HERO (NO INLINE FORM) */}
       {hero.visible !== false && (
         <section
           className="relative overflow-x-clip border-b border-outline"
@@ -46,11 +61,9 @@ export default function Home() {
           }}
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            {/* Left: Official Logo + Brief About Company + Dual Actions */}
+            {/* Left: Crisp Logo directly on canvas + Brief About Company + Dual Actions */}
             <Reveal immediate className="lg:col-span-6 flex flex-col items-start gap-5">
-              <div className="rounded-md border border-outline/80 bg-white/90 px-4 py-2.5 shadow-[0_6px_18px_rgba(0,38,74,0.06)]">
-                <BrandLogo variant="light" size="lg" />
-              </div>
+              <BrandLogo variant="light" size="lg" />
 
               {hero.heading && (
                 <h1 className="font-display text-[34px] sm:text-[46px] leading-[1.1] tracking-[-0.025em] font-bold text-primary-navy text-balance">
@@ -79,7 +92,7 @@ export default function Home() {
               </div>
 
               {highlights.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-outline/80 w-full max-w-md">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-outline/80 w-full max-w-md">
                   {highlights.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
@@ -105,7 +118,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 2. WHY CHOOSE SOLVUREN — SCROLL-TRIGGERED 3D LAYER STACK */}
+      {/* 2. WHY CHOOSE SOLVUREN — SHUFFLING 3D CARD DECK */}
       {whyChoose.visible !== false && (
         <section className="overflow-x-clip bg-background-mist border-b border-outline py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -131,8 +144,7 @@ export default function Home() {
                   {whyChoose.items.map((item, idx) => (
                     <div
                       key={item.id || item.title}
-                      className="rounded-md border border-outline bg-surface-white p-4 transition-transform duration-200 hover:-translate-y-1"
-                      style={{ boxShadow: '0 4px 0 #E4ECEF, 0 10px 22px rgba(0,38,74,0.05)' }}
+                      className="rounded-md border border-outline bg-surface-white p-4 transition-transform duration-200 hover:-translate-y-1 shadow-[0_10px_24px_rgba(0,38,74,0.05)]"
                     >
                       <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-teal-tint font-label text-[11px] font-bold text-teal-deep mb-2.5">
                         {String(idx + 1).padStart(2, '0')}
@@ -164,10 +176,10 @@ export default function Home() {
         </section>
       )}
 
-      {/* 3. CORE SERVICES — INTERACTIVE 3D PIE / DONUT + MINIMAL 3x2 GRID */}
+      {/* 3. CORE SERVICES — INTERACTIVE 3D PIE / DONUT (NO DUPLICATE LINK GRID) */}
       {servicesSection.visible !== false && serviceItems.length > 0 && (
         <section className="overflow-x-clip bg-surface-white border-b border-outline py-14 lg:py-20">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col gap-12">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col gap-10">
             <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="flex flex-col gap-1.5">
                 {servicesSection.heading && (
@@ -195,43 +207,78 @@ export default function Home() {
               )}
             </Reveal>
 
-            {/* Interactive 3D Extruded Donut Chart */}
             <RcmDonut3D services={serviceItems} />
-
-            {/* Clean Minimal 3x2 Service Links (Zero text clutter) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-              {serviceItems.map((service, idx) => (
-                <Link
-                  key={service.id || service.slug}
-                  to={service.path || `/services/${service.slug}`}
-                  className="group flex items-center justify-between gap-4 rounded-md border border-outline bg-surface-white px-5 py-4 transition-all duration-200 hover:-translate-y-1 hover:border-primary-teal"
-                  style={{ boxShadow: '0 4px 0 #EDF1F3, 0 8px 18px rgba(0,38,74,0.04)' }}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-navy-tint text-primary-navy group-hover:bg-primary-navy group-hover:text-teal-bright transition-colors">
-                      <DynamicIcon name={service.icon} className="h-5 w-5" strokeWidth={1.8} />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block font-label text-[10.5px] uppercase tracking-[0.09em] text-teal-deep">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <h3 className="font-headline text-[16px] font-semibold text-primary-navy truncate group-hover:text-teal-deep transition-colors">
-                        {service.shortTitle || service.title}
-                      </h3>
-                    </div>
-                  </div>
-                  <ArrowRight
-                    className="h-4 w-4 text-text-secondary shrink-0 transition-transform group-hover:translate-x-1 group-hover:text-primary-teal"
-                    aria-hidden="true"
-                  />
-                </Link>
-              ))}
-            </div>
           </div>
         </section>
       )}
 
-      {/* 4. WHO WE SERVE — COMPACT ELEVATED SPECIALTY TILES */}
+      {/* 4. SIMPLE 4-STEP 3D PROCESS PIPELINE */}
+      {process.visible !== false && processSteps.length > 0 && (
+        <section className="overflow-x-clip bg-background-mist border-b border-outline py-14 lg:py-20">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col gap-10">
+            <Reveal className="flex flex-col gap-2 max-w-xl">
+              {process.eyebrow && <span className="eyebrow">{process.eyebrow}</span>}
+              {process.heading && (
+                <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary-navy">
+                  {process.heading}
+                </h2>
+              )}
+            </Reveal>
+            <CycleFlow3D steps={processSteps} />
+          </div>
+        </section>
+      )}
+
+      {/* 5. BEFORE vs. WITH SOLVUREN COMPARISON */}
+      <section className="bg-surface-white border-b border-outline py-14 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col gap-8">
+          <Reveal className="flex flex-col gap-1.5 max-w-xl">
+            <span className="eyebrow">A Simpler Day</span>
+            <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary-navy">
+              Less stress for your clinic team.
+            </h2>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Reveal className="rounded-md border border-outline bg-background-mist/70 p-6 sm:p-8 flex flex-col gap-4">
+              <span className="font-label text-[11px] uppercase tracking-[0.12em] text-text-secondary">
+                Without Dedicated Billing Support
+              </span>
+              <ul className="flex flex-col gap-3">
+                {BEFORE_POINTS.map((line) => (
+                  <li key={line} className="flex items-start gap-3 font-body text-body-md text-text-secondary">
+                    <span className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-outline/70 text-text-secondary">
+                      <Minus className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <Reveal
+              delay={0.06}
+              className="rounded-md border border-primary-navy bg-gradient-to-br from-primary-navy to-[#0B3E6D] text-white p-6 sm:p-8 flex flex-col gap-4 shadow-[0_18px_38px_rgba(0,38,74,0.16)]"
+            >
+              <span className="font-label text-[11px] uppercase tracking-[0.12em] text-teal-bright">
+                With Solvuren Healthcare Solutions
+              </span>
+              <ul className="flex flex-col gap-3">
+                {AFTER_POINTS.map((line) => (
+                  <li key={line} className="flex items-start gap-3 font-body text-body-md text-white/95">
+                    <span className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-teal text-white">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. WHO WE SERVE — COMPACT ELEVATED SPECIALTY TILES */}
       {specialtiesSection.visible !== false &&
         Array.isArray(specialtiesSection.items) &&
         specialtiesSection.items.length > 0 && (
@@ -260,8 +307,7 @@ export default function Home() {
                   <Link
                     key={spec.id || spec.label}
                     to="/who-we-serve"
-                    className="group flex items-center gap-3.5 rounded-md border border-outline bg-surface-white px-5 py-4 transition-all duration-200 hover:-translate-y-1 hover:border-primary-teal"
-                    style={{ boxShadow: '0 4px 0 #E4ECEF, 0 10px 20px rgba(0,38,74,0.05)' }}
+                    className="group flex items-center gap-3.5 rounded-md border border-outline bg-surface-white px-5 py-4 transition-all duration-200 hover:-translate-y-1 hover:border-primary-teal shadow-[0_10px_22px_rgba(0,38,74,0.04)]"
                   >
                     <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-teal-tint text-teal-deep group-hover:bg-primary-teal group-hover:text-white transition-colors">
                       <DynamicIcon
@@ -280,7 +326,7 @@ export default function Home() {
           </section>
         )}
 
-      {/* 5. PRIVACY & SAFETY — DEEP NAVY 3D SHIELD BAND */}
+      {/* 7. PRIVACY & SAFETY — DEEP NAVY 3D SHIELD BAND */}
       {security.visible !== false && (
         <section className="relative overflow-x-clip bg-primary-navy text-on-primary-navy py-14 lg:py-20">
           <div
@@ -348,7 +394,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 6. CLEAN FINAL CTA BAND */}
+      {/* 8. CLEAN FINAL CTA BAND */}
       {cta.visible !== false && (
         <ConsultationCta
           variant="light"

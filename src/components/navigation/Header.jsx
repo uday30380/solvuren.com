@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { BrandLogo } from '../common/BrandLogo';
@@ -10,6 +10,13 @@ export function Header() {
   const { pathname } = useLocation();
   const { content } = useSiteContent();
   const { settings } = content;
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     setMobileOpen(false);
@@ -34,6 +41,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 bg-surface-white border-b border-outline">
       <div className="h-[3px] w-full bg-primary-navy" aria-hidden="true" />
+      {!prefersReduced && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX, transformOrigin: '0% 50%' }}
+          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] bg-primary-teal"
+        />
+      )}
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 h-[76px]">
         <Link

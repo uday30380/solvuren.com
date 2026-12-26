@@ -19,7 +19,7 @@ export function SpecialtyOrbit3D({ specialties = [] }) {
     if (prefersReduced || paused || list.length <= 1) return undefined;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % list.length);
-    }, 1000);
+    }, 2000);
     return () => window.clearInterval(timer);
   }, [prefersReduced, paused, list.length]);
 
@@ -123,12 +123,15 @@ export function SpecialtyOrbit3D({ specialties = [] }) {
           })}
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-outline bg-white/90 px-3.5 py-1 font-label text-[11.5px] text-text-secondary shadow-sm">
+        <span className="inline-flex items-center gap-2 rounded-full border border-outline bg-white/95 px-4 py-1.5 font-label text-[12px] text-primary-navy font-medium shadow-sm">
           <span
             className={`h-2 w-2 rounded-full ${paused ? 'bg-primary-navy' : 'bg-primary-teal animate-pulse'}`}
             aria-hidden="true"
           />
-          {paused ? 'Paused — move mouse away to resume' : 'Auto-cycling every 1s — hover to pause'}
+          <span className="truncate max-w-[200px] sm:max-w-none">{active.title}</span>
+          <span className="text-text-secondary font-normal hidden sm:inline">
+            {paused ? '· Paused' : '· Hover to pause'}
+          </span>
         </span>
       </div>
 
@@ -161,7 +164,7 @@ export function SpecialtyOrbit3D({ specialties = [] }) {
               {active.description}
             </p>
             {/* Visual step indicator bar */}
-            <div className="flex items-center gap-1.5 pt-2">
+            <div className="flex items-center gap-1.5 pt-1">
               {list.map((spec, idx) => (
                 <button
                   key={`dot-${spec.id || idx}`}
@@ -174,6 +177,23 @@ export function SpecialtyOrbit3D({ specialties = [] }) {
                 />
               ))}
             </div>
+
+            {!prefersReduced && total > 1 && (
+              <div className="h-[3px] w-full overflow-hidden rounded-full bg-outline/60" aria-hidden="true">
+                {paused ? (
+                  <div className="h-full w-full bg-primary-teal/40" />
+                ) : (
+                  <motion.div
+                    key={`orbit-prog-${safeIdx}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 2, ease: 'linear' }}
+                    style={{ transformOrigin: '0% 50%' }}
+                    className="h-full w-full bg-primary-teal"
+                  />
+                )}
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
