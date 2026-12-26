@@ -141,11 +141,11 @@ export default function About() {
         approach.items.length > 0 && (
           <section className="overflow-x-clip bg-surface-white py-14 lg:py-20 border-b border-outline">
             <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <Reveal className="lg:col-span-5">
+              <Reveal className="lg:col-span-6">
                 <BenefitStack3D items={approach.items} />
               </Reveal>
 
-              <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="lg:col-span-6 flex flex-col gap-6">
                 <Reveal className="flex flex-col gap-2">
                   {approach.eyebrow && <span className="eyebrow">{approach.eyebrow}</span>}
                   {approach.heading && (

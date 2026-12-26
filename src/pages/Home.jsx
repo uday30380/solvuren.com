@@ -109,11 +109,11 @@ export default function Home() {
       {whyChoose.visible !== false && (
         <section className="overflow-x-clip bg-background-mist border-b border-outline py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <Reveal className="lg:col-span-5 order-2 lg:order-1">
+            <Reveal className="lg:col-span-6 order-2 lg:order-1">
               <BenefitStack3D items={whyChoose.items} />
             </Reveal>
 
-            <Reveal delay={0.06} className="lg:col-span-7 order-1 lg:order-2 flex flex-col gap-5">
+            <Reveal delay={0.06} className="lg:col-span-6 order-1 lg:order-2 flex flex-col gap-5">
               {whyChoose.heading && (
                 <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary-navy">
                   {whyChoose.heading}

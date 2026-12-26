@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { DynamicIcon } from '../common/IconMap';
 
@@ -12,6 +12,15 @@ const SLICE_PALETTE = [
   { top: '#164E63', side: '#0B2D3A' },
   { top: '#006B60', side: '#00453E' },
 ];
+
+const SHORT_BUTTON_LABELS = {
+  'medical-billing-coding': 'Medical Billing',
+  'revenue-cycle-management': 'Revenue Cycle',
+  'insurance-verification': 'Verification',
+  'denial-management': 'Denial Appeals',
+  'patient-representative': 'Patient Support',
+  'medical-scribe': 'Medical Scribe',
+};
 
 function polar(cx, cy, r, deg) {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -34,64 +43,79 @@ function donutArcPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
 }
 
 /**
- * Interactive 3D extruded donut/pie diagram of Solvuren's services.
- * Built with true multi-layered SVG extrusion + CSS perspective so it is
- * ultra-sharp on every screen and pops up smoothly on hover or tap.
+ * Large interactive 3D extruded donut/pie diagram of Solvuren's services.
+ * Auto-cycles every 1 second and pauses immediately on hover or focus.
  */
 export function RcmDonut3D({ services = [] }) {
   const prefersReduced = useReducedMotion();
   const list = Array.isArray(services) ? services.slice(0, 6) : [];
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (prefersReduced || paused || list.length <= 1) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % list.length);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [prefersReduced, paused, list.length]);
 
   if (list.length === 0) return null;
 
   const count = list.length;
+  const safeIndex = activeIndex % count;
   const gap = 3.5;
   const step = 360 / count;
-  const cx = 180;
-  const cy = 175;
-  const rOuter = 136;
-  const rInner = 68;
-  const extrudeDepth = 20;
-  const active = list[activeIndex] || list[0];
+  const cx = 200;
+  const cy = 190;
+  const rOuter = 156;
+  const rInner = 76;
+  const extrudeDepth = 22;
+  const active = list[safeIndex] || list[0];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-      {/* 3D Extruded Pie / Donut Canvas */}
+    <div
+      className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      {/* Large 3D Extruded Pie / Donut Canvas */}
       <motion.div
-        initial={prefersReduced ? false : { opacity: 0, rotateX: 22, y: 24 }}
+        initial={prefersReduced ? false : { opacity: 0, rotateX: 20, y: 22 }}
         whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        style={{ perspective: '1000px' }}
-        className="lg:col-span-6 flex items-center justify-center"
+        style={{ perspective: '1100px' }}
+        className="lg:col-span-6 flex flex-col items-center justify-center gap-3"
       >
-        <div className="relative w-full max-w-[390px]">
+        <div className="relative w-full max-w-[490px]">
           <svg
-            viewBox="0 0 360 340"
-            className="w-full h-auto overflow-visible drop-shadow-[0_24px_38px_rgba(0,38,74,0.16)]"
+            viewBox="0 0 400 365"
+            className="w-full h-auto overflow-visible drop-shadow-[0_28px_42px_rgba(0,38,74,0.18)]"
             role="img"
             aria-label="Interactive 3D cycle diagram of Solvuren services"
           >
             {/* Soft contact shadow ellipse underneath 3D donut */}
             <ellipse
               cx={cx}
-              cy={cy + 94}
-              rx={124}
-              ry={30}
-              fill="rgba(0, 38, 74, 0.12)"
+              cy={cy + 108}
+              rx={144}
+              ry={34}
+              fill="rgba(0, 38, 74, 0.13)"
             />
 
-            {/* Apply true tilted isometric perspective group */}
+            {/* Tilted isometric perspective group */}
             <g transform="translate(0, 26) scale(1, 0.62) translate(0, 62)">
-              {/* Side wall extrusion layers (bottom to top) */}
+              {/* Side wall extrusion layers */}
               {Array.from({ length: extrudeDepth }).map((_, layerIdx) => {
-                const yShift = (extrudeDepth - layerIdx) * 1.45;
+                const yShift = (extrudeDepth - layerIdx) * 1.5;
                 return list.map((svc, idx) => {
                   const start = idx * step + gap / 2;
                   const end = (idx + 1) * step - gap / 2;
-                  const isActive = idx === activeIndex;
-                  const lift = isActive ? -14 : 0;
+                  const isActive = idx === safeIndex;
+                  const lift = isActive ? -18 : 0;
                   const pal = SLICE_PALETTE[idx % SLICE_PALETTE.length];
                   return (
                     <path
@@ -108,8 +132,8 @@ export function RcmDonut3D({ services = [] }) {
               {list.map((svc, idx) => {
                 const start = idx * step + gap / 2;
                 const end = (idx + 1) * step - gap / 2;
-                const isActive = idx === activeIndex;
-                const lift = isActive ? -14 : 0;
+                const isActive = idx === safeIndex;
+                const lift = isActive ? -18 : 0;
                 const pal = SLICE_PALETTE[idx % SLICE_PALETTE.length];
                 return (
                   <g
@@ -132,58 +156,68 @@ export function RcmDonut3D({ services = [] }) {
                     <path
                       d={donutArcPath(cx, cy, rOuter, rInner, start, end)}
                       fill={pal.top}
-                      stroke="rgba(255,255,255,0.45)"
-                      strokeWidth={isActive ? 2.2 : 1}
+                      stroke="rgba(255,255,255,0.5)"
+                      strokeWidth={isActive ? 2.5 : 1}
                     />
                   </g>
                 );
               })}
             </g>
 
-            {/* Center floating numeric badge */}
+            {/* Larger center floating numeric badge */}
             <g transform={`translate(${cx}, ${cy - 4})`}>
-              <circle r="38" fill="#FFFFFF" stroke="#DCE2E6" strokeWidth="1.5" />
+              <circle r="48" fill="#FFFFFF" stroke="#DCE2E6" strokeWidth="2" />
               <text
-                y="-4"
+                y="-5"
                 textAnchor="middle"
                 fill="#00264A"
                 fontFamily="Plus Jakarta Sans, sans-serif"
                 fontWeight="800"
-                fontSize="20"
+                fontSize="26"
               >
-                {String(activeIndex + 1).padStart(2, '0')}
+                {String(safeIndex + 1).padStart(2, '0')}
               </text>
               <text
-                y="13"
+                y="16"
                 textAnchor="middle"
                 fill="#029688"
                 fontFamily="Inter, sans-serif"
-                fontWeight="600"
-                fontSize="10"
-                letterSpacing="1.2"
+                fontWeight="700"
+                fontSize="11"
+                letterSpacing="1.4"
               >
                 OF {String(count).padStart(2, '0')}
               </text>
             </g>
           </svg>
         </div>
+
+        <span className="inline-flex items-center gap-2 rounded-full border border-outline bg-white/90 px-3.5 py-1 font-label text-[11.5px] text-text-secondary shadow-sm">
+          <span
+            className={`h-2 w-2 rounded-full ${paused ? 'bg-primary-navy' : 'bg-primary-teal animate-pulse'}`}
+            aria-hidden="true"
+          />
+          {paused ? 'Paused — move mouse away to resume' : 'Auto-cycling every 1s — hover to pause'}
+        </span>
       </motion.div>
 
-      {/* Interactive Slice Selector + Minimal Active Card */}
+      {/* Non-Truncated Selector Grid + Bigger Detail Card */}
       <div className="lg:col-span-6 flex flex-col gap-5">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {list.map((svc, idx) => {
-            const isActive = idx === activeIndex;
+            const isActive = idx === safeIndex;
             const pal = SLICE_PALETTE[idx % SLICE_PALETTE.length];
+            const label =
+              SHORT_BUTTON_LABELS[svc.slug] || svc.shortTitle || svc.title;
             return (
               <button
                 key={svc.id || svc.slug}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 onMouseEnter={() => setActiveIndex(idx)}
-                className={`flex items-center gap-2 rounded-sm border px-3 py-2 text-left transition-all ${
+                className={`flex items-center gap-2 rounded-md border px-3.5 py-2.5 text-left transition-all duration-200 ${
                   isActive
-                    ? 'border-primary-navy bg-primary-navy text-white shadow-sm'
+                    ? 'border-primary-navy bg-primary-navy text-white shadow-[0_6px_16px_rgba(0,38,74,0.22)] scale-[1.02]'
                     : 'border-outline bg-surface-white text-primary-navy hover:border-primary-teal'
                 }`}
               >
@@ -192,46 +226,52 @@ export function RcmDonut3D({ services = [] }) {
                   style={{ backgroundColor: isActive ? '#16BDA8' : pal.top }}
                   aria-hidden="true"
                 />
-                <span className="font-label text-[12px] font-semibold truncate">
-                  {svc.shortTitle || svc.title}
+                <span className="font-label text-[12.5px] font-semibold leading-tight">
+                  {label}
                 </span>
               </button>
             );
           })}
         </div>
 
-        {/* Active Slice Detail Card (ultra concise!) */}
-        <motion.div
-          key={active.id || active.slug}
-          initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-md border border-outline border-l-4 border-l-primary-teal bg-surface-white p-6 sm:p-7 shadow-[0_12px_32px_rgba(0,38,74,0.06)] flex flex-col gap-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-sm bg-teal-tint text-teal-deep">
-              <DynamicIcon name={active.icon} className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="font-label text-[11px] uppercase tracking-[0.1em] text-teal-deep">
-                Service {String(activeIndex + 1).padStart(2, '0')}
-              </span>
-              <h3 className="font-headline text-title-lg text-primary-navy">{active.title}</h3>
-            </div>
-          </div>
-
-          <p className="font-body text-body-md text-text-secondary">
-            {active.cardDescription}
-          </p>
-
-          <Link
-            to={active.path || `/services/${active.slug}`}
-            className="self-start inline-flex items-center gap-2 rounded-sm bg-primary-navy px-4 py-2 font-label text-label-md text-white hover:bg-teal-deep transition-colors"
+        {/* Active Slice Detail Card */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active.id || active.slug}
+            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-md border border-outline border-l-[5px] border-l-primary-teal bg-surface-white p-6 sm:p-8 flex flex-col gap-4"
+            style={{ boxShadow: '0 8px 0 #E4ECEF, 0 20px 40px rgba(0,38,74,0.08)' }}
           >
-            <span>Explore Service</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </motion.div>
+            <div className="flex items-center gap-4">
+              <div className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-teal-tint text-teal-deep">
+                <DynamicIcon name={active.icon} className="h-7 w-7" strokeWidth={2} />
+              </div>
+              <div>
+                <span className="font-label text-[11.5px] uppercase tracking-[0.1em] text-teal-deep">
+                  Service {String(safeIndex + 1).padStart(2, '0')} of {String(count).padStart(2, '0')}
+                </span>
+                <h3 className="font-headline text-[21px] sm:text-[24px] leading-tight font-bold text-primary-navy">
+                  {active.title}
+                </h3>
+              </div>
+            </div>
+
+            <p className="font-body text-[16px] text-text-secondary leading-relaxed">
+              {active.cardDescription}
+            </p>
+
+            <Link
+              to={active.path || `/services/${active.slug}`}
+              className="self-start inline-flex items-center gap-2 rounded-sm bg-primary-navy px-5 py-2.5 font-label text-label-md text-white hover:bg-teal-deep transition-colors"
+            >
+              <span>Explore Service</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
