@@ -50,7 +50,14 @@ async function hasRecentDuplicate(collectionName, emailField, emailValue) {
   return !snap.empty;
 }
 
-exports.submitConsultation = onCall({ cors: true, region: 'us-central1' }, async (request) => {
+const ALLOWED_ORIGINS = [
+  'https://solvuren.com',
+  'https://www.solvuren.com',
+  'https://solvuren.web.app',
+  'https://solvuren.firebaseapp.com',
+];
+
+exports.submitConsultation = onCall({ cors: ALLOWED_ORIGINS, region: 'us-central1' }, async (request) => {
   const data = request.data || {};
   const companyName = str(data.companyName);
   const monthlyRevenue = str(data.monthlyRevenue);
@@ -119,7 +126,7 @@ exports.submitConsultation = onCall({ cors: true, region: 'us-central1' }, async
   return { id: docRef.id };
 });
 
-exports.submitContactInquiry = onCall({ cors: true, region: 'us-central1' }, async (request) => {
+exports.submitContactInquiry = onCall({ cors: ALLOWED_ORIGINS, region: 'us-central1' }, async (request) => {
   const data = request.data || {};
   const name = str(data.name);
   const email = str(data.email).toLowerCase();

@@ -5,6 +5,53 @@ import {
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * Strips invisible control characters (keeps standard newlines when requested).
+ */
+export function sanitizeText(value = '', { preserveNewlines = false } = {}) {
+  const str = String(value ?? '');
+  const stripped = preserveNewlines
+    ? str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    : str.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  return preserveNewlines ? stripped.trim() : stripped.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Validates that a link URL is either a safe relative path (blocking // and \)
+ * or an explicit http(s) URL (blocking javascript: / data: / vbscript:).
+ */
+export function isSafeUrl(url = '') {
+  const raw = String(url ?? '').trim();
+  if (!raw) return false;
+  if (raw.startsWith('/')) {
+    return !raw.startsWith('//') && !raw.includes('\\');
+  }
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Allows only official HTTPS Google Maps embed URLs inside the Contact iframe.
+ */
+export function isSafeMapEmbedUrl(url = '') {
+  const raw = String(url ?? '').trim();
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return false;
+    return (
+      (parsed.hostname === 'www.google.com' && parsed.pathname.startsWith('/maps/embed')) ||
+      (parsed.hostname === 'maps.google.com' && parsed.pathname.startsWith('/maps'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 const ALLOWED_REVENUES = new Set(MONTHLY_REVENUE_OPTIONS.map((o) => o.value));
 const ALLOWED_SPECIALTIES = new Set(CONSULTATION_SPECIALTY_OPTIONS.map((o) => o.value));
 

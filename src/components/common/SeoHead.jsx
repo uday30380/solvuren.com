@@ -54,9 +54,11 @@ export function SeoHead({
     upsertMeta('meta[property="og:type"]', 'property', 'og:type', 'website');
     upsertMeta('meta[property="og:site_name"]', 'property', 'og:site_name', siteName);
     upsertMeta('meta[property="og:image"]', 'property', 'og:image', imageUrl);
+    upsertMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', fullTitle);
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
     upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', metaDesc);
     upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
+    upsertMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', fullTitle);
     upsertLink('canonical', canonicalUrl);
 
     upsertMeta(

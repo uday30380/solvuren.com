@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './config';
 import { DEFAULT_SITE_CONTENT } from '../data/defaultContent';
+import { logAdminAction } from './audit';
 
 export const SITE_CONTENT_COLLECTION = 'site_content';
 
@@ -79,6 +80,7 @@ export async function saveSiteContentDoc(docId, data, authorEmail = 'admin') {
     updatedAt: serverTimestamp(),
     updatedBy: authorEmail,
   });
+  await logAdminAction('content_saved', `${SITE_CONTENT_COLLECTION}/${docId}`, 'Updated website section');
 }
 
 export async function seedAllDefaultContent(authorEmail = 'admin') {
@@ -95,4 +97,5 @@ export async function seedAllDefaultContent(authorEmail = 'admin') {
     });
   }
   await batch.commit();
+  await logAdminAction('content_seeded', `${SITE_CONTENT_COLLECTION}/*`, 'Reset website defaults');
 }

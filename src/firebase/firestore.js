@@ -13,8 +13,9 @@ import {
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions, isFirebaseConfigured, useCloudFunctions } from './config';
-import { validateConsultationForm, validateContactForm } from '../utils/validation';
+import { sanitizeText, validateConsultationForm, validateContactForm } from '../utils/validation';
 import { LEAD_STATUS_OPTIONS } from '../utils/formatters';
+import { logAdminAction } from './audit';
 
 export const COLLECTIONS = {
   CONSULTATIONS: 'consultations',
@@ -52,14 +53,14 @@ export async function submitConsultation(values) {
   assertConfigured();
 
   const cleanPayload = {
-    companyName: values.companyName.trim(),
-    monthlyRevenue: values.monthlyRevenue,
-    city: values.city.trim(),
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
-    businessEmail: values.businessEmail.trim().toLowerCase(),
-    phoneNumber: values.phoneNumber.trim(),
-    practiceSpecialty: values.practiceSpecialty,
+    companyName: sanitizeText(values.companyName),
+    monthlyRevenue: sanitizeText(values.monthlyRevenue),
+    city: sanitizeText(values.city),
+    firstName: sanitizeText(values.firstName),
+    lastName: sanitizeText(values.lastName),
+    businessEmail: sanitizeText(values.businessEmail).toLowerCase(),
+    phoneNumber: sanitizeText(values.phoneNumber),
+    practiceSpecialty: sanitizeText(values.practiceSpecialty),
     privacyConsent: true,
   };
 
@@ -96,11 +97,11 @@ export async function submitContactInquiry(values) {
   assertConfigured();
 
   const cleanPayload = {
-    name: values.name.trim(),
-    email: values.email.trim().toLowerCase(),
-    phone: values.phone.trim(),
-    subject: values.subject.trim(),
-    message: values.message.trim(),
+    name: sanitizeText(values.name),
+    email: sanitizeText(values.email).toLowerCase(),
+    phone: sanitizeText(values.phone),
+    subject: sanitizeText(values.subject),
+    message: sanitizeText(values.message, { preserveNewlines: true }),
   };
 
   if (useCloudFunctions && functions) {
@@ -172,6 +173,7 @@ export async function updateLeadStatus(collectionName, id, nextStatus) {
     status: nextStatus,
     updatedAt: serverTimestamp(),
   });
+  await logAdminAction('lead_status_updated', `${collectionName}/${id}`, `Status -> ${nextStatus}`);
 }
 
 export async function addLeadNote(collectionName, id, text, authorEmail) {
@@ -179,7 +181,7 @@ export async function addLeadNote(collectionName, id, text, authorEmail) {
   if (![COLLECTIONS.CONSULTATIONS, COLLECTIONS.CONTACT_INQUIRIES].includes(collectionName)) {
     throw createBackendError('INVALID_COLLECTION', 'Unsupported lead collection.');
   }
-  const cleanText = String(text || '').trim();
+  const cleanText = sanitizeText(text, { preserveNewlines: true });
   if (!cleanText || cleanText.length > 1000) {
     throw createBackendError('INVALID_NOTE', 'Note must be between 1 and 1,000 characters.');
   }
@@ -198,6 +200,7 @@ export async function addLeadNote(collectionName, id, text, authorEmail) {
     notes: arrayUnion(note),
     updatedAt: serverTimestamp(),
   });
+  await logAdminAction('lead_note_added', `${collectionName}/${id}`, `Note length: ${cleanText.length}`);
 
   return note;
 }
@@ -208,4 +211,5 @@ export async function deleteLead(collectionName, id) {
     throw createBackendError('INVALID_COLLECTION', 'Unsupported lead collection.');
   }
   await deleteDoc(doc(db, collectionName, id));
+  await logAdminAction('lead_deleted', `${collectionName}/${id}`, 'Deleted lead record');
 }

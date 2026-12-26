@@ -6,6 +6,7 @@ import { ContactForm } from '../components/forms/ContactForm';
 import { ConsultationCta } from '../components/sections/ConsultationCta';
 import { Mini3DShield } from '../components/visuals/Mini3DWidgets';
 import { useSiteContent } from '../context/SiteContentContext';
+import { isSafeMapEmbedUrl } from '../utils/validation';
 
 function renderDetailValue(type, value) {
   if (!value) return null;
@@ -129,7 +130,7 @@ export default function Contact() {
               )}
 
               {c.mapVisible !== false ? (
-                c.mapEmbedUrl ? (
+                isSafeMapEmbedUrl(c.mapEmbedUrl) ? (
                   <div
                     className="border border-outline bg-surface-white rounded-md overflow-hidden aspect-[16/10]"
                     style={{ boxShadow: '0 6px 0 #E4ECEF, 0 16px 32px rgba(0,38,74,0.06)' }}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { isSafeUrl } from '../../utils/validation';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -47,7 +48,7 @@ export function Footer() {
                 {companyLinks.map((item) => (
                   <li key={item.id || `${item.label}-${item.to}`}>
                     <Link
-                      to={item.to}
+                      to={isSafeUrl(item.to) ? item.to : '/'}
                       className="hover:text-on-primary-navy transition-colors duration-state-change"
                     >
                       {item.label}
@@ -116,7 +117,7 @@ export function Footer() {
               {legalLinks.map((item) => (
                 <Link
                   key={`bot-${item.id || item.to}`}
-                  to={item.to}
+                  to={isSafeUrl(item.to) ? item.to : '/'}
                   className="hover:text-on-primary-navy transition-colors"
                 >
                   {item.label}

@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { Menu, X } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { isSafeUrl } from '../../utils/validation';
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -63,7 +64,7 @@ export function Header() {
             {navItems.map((item) => (
               <NavLink
                 key={item.id || `${item.label}-${item.to}`}
-                to={item.to}
+                to={isSafeUrl(item.to) ? item.to : '/'}
                 end={item.to === '/'}
                 className={getDesktopLinkClass}
               >
@@ -121,7 +122,7 @@ export function Header() {
               {navItems.map((item) => (
                 <NavLink
                   key={item.id || `${item.label}-${item.to}`}
-                  to={item.to}
+                  to={isSafeUrl(item.to) ? item.to : '/'}
                   end={item.to === '/'}
                   className={getMobileLinkClass}
                 >

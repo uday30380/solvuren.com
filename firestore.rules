@@ -43,6 +43,35 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Immutable admin audit logs: append-only by admins, cannot be edited or deleted.
+    match /admin_audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'action',
+          'target',
+          'summary',
+          'actorUid',
+          'actorEmail',
+          'createdAt'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'action',
+          'target',
+          'summary',
+          'actorUid',
+          'actorEmail',
+          'createdAt'
+        ]) &&
+        isValidString(request.resource.data.action, 2, 60) &&
+        isValidString(request.resource.data.target, 1, 160) &&
+        isValidString(request.resource.data.summary, 0, 500) &&
+        request.resource.data.actorUid == request.auth.uid &&
+        request.resource.data.actorEmail == request.auth.token.email &&
+        request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     // Live Website CMS content: readable by everyone, writable strictly by admins.
     match /site_content/{docId} {
       allow read: if true;
@@ -120,6 +149,7 @@ service cloud.firestore {
         ]) &&
         isAllowedStatus(request.resource.data.status) &&
         request.resource.data.notes is list &&
+        request.resource.data.notes.size() <= 50 &&
         request.resource.data.updatedAt == request.time;
     }
 
@@ -172,6 +202,7 @@ service cloud.firestore {
         ]) &&
         isAllowedStatus(request.resource.data.status) &&
         request.resource.data.notes is list &&
+        request.resource.data.notes.size() <= 50 &&
         request.resource.data.updatedAt == request.time;
     }
 
