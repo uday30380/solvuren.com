@@ -41,7 +41,7 @@ export function SeoHead({
       : `${siteName} — Medical Billing, Coding & RCM`;
     const metaDesc =
       description ||
-      'Focus on patient care, not on paperwork. Simple, accurate medical billing, coding, RCM, insurance verification, denial management, patient representative support, and medical scribe services.';
+      'The Right Coding Talent. Without the Hiring Hassle. Simple, accurate medical billing, coding, RCM, insurance verification, denial management, patient representative support, and medical scribe services.';
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     const canonicalUrl = `${rawDomain}${cleanPath}`;
     const imageUrl = ogImage.startsWith('http') ? ogImage : `${rawDomain}${ogImage}`;

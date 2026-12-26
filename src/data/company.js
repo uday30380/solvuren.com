@@ -6,7 +6,7 @@ export const COMPANY_INFO = {
   brandShort: 'Solvuren',
   brandSubtitle: 'HEALTHCARE SOLUTIONS',
   name: 'Solvuren Healthcare Solutions',
-  tagline: 'Focus on patient care, not on paperwork.',
+  tagline: 'The Right Coding Talent. Without the Hiring Hassle',
   legalEntity: '[Solvuren Healthcare Solutions Legal Entity Name]',
   // Update this single value to your exact purchased .com domain (no trailing slash)
   domain: 'https://solvuren.com',

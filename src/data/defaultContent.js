@@ -54,7 +54,7 @@ export const DEFAULT_SITE_CONTENT = {
     hero: {
       visible: true,
       eyebrow: 'Solvuren Healthcare Solutions',
-      heading: 'Focus on patient care, not on paperwork.',
+      heading: 'The Right Coding Talent. Without the Hiring Hassle',
       description:
         'We handle your medical billing, coding, claim follow-ups, and visit notes. Fewer rejected bills, faster payments, and less stress for your doctors.',
       primaryCtaLabel: 'Free Consultation',
