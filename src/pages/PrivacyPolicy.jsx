@@ -1,0 +1,79 @@
+import { Link } from 'react-router-dom';
+import { Layout } from '../components/layout/Layout';
+import { SeoHead } from '../components/common/SeoHead';
+import { Reveal } from '../components/common/Reveal';
+import { useSiteContent } from '../context/SiteContentContext';
+
+export default function PrivacyPolicy() {
+  const { content } = useSiteContent();
+  const doc = content.legal.privacy || {};
+  const settings = content.settings || {};
+  const sections = Array.isArray(doc.sections) ? doc.sections : [];
+
+  return (
+    <Layout mainClassName="bg-background-mist">
+      <SeoHead
+        title={doc.heading || 'Privacy Policy'}
+        path="/privacy-policy"
+        description="Privacy Policy for Solvuren Healthcare Solutions."
+      />
+
+      <section className="py-14 lg:py-20">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8">
+          <Reveal
+            immediate
+            className="border border-outline border-t-[3px] border-t-primary-navy bg-surface-white rounded-sm p-8 sm:p-12 flex flex-col gap-10"
+          >
+            <header className="border-b border-outline pb-6 flex flex-col gap-3">
+              {doc.eyebrow && <span className="eyebrow">{doc.eyebrow}</span>}
+              <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-primary-navy">
+                {doc.heading || 'Privacy Policy'}
+              </h1>
+              <p className="font-body text-body-sm text-text-secondary">
+                Last Updated: {doc.effectiveDate || settings.effectiveDate} • Legal Entity:{' '}
+                {doc.entityName || settings.legalEntity}
+              </p>
+            </header>
+
+            {sections.map((sec, idx) => (
+              <section
+                key={sec.id || sec.heading || idx}
+                className={`flex flex-col gap-3 ${idx > 0 ? 'border-t border-outline pt-8' : ''}`}
+              >
+                {sec.heading && (
+                  <h2 className="font-headline text-headline-md text-primary-navy">
+                    {sec.heading}
+                  </h2>
+                )}
+                {sec.body && (
+                  <p className="font-body text-body-md text-text-secondary text-pretty leading-relaxed whitespace-pre-line">
+                    {sec.body}
+                  </p>
+                )}
+                {sec.note && (
+                  <p className="font-body text-body-sm text-text-secondary border-l-2 border-primary-teal pl-4">
+                    {sec.note}
+                  </p>
+                )}
+              </section>
+            ))}
+
+            <section className="flex flex-col gap-3 border-t border-outline pt-8">
+              <h2 className="font-headline text-headline-md text-primary-navy">
+                Contact Regarding This Policy
+              </h2>
+              <p className="font-body text-body-md text-text-secondary leading-relaxed">
+                Questions may be directed to {settings.privacyEmail} or {settings.address}. You may
+                also review our{' '}
+                <Link to="/terms" className="text-teal-deep underline hover:text-primary-navy">
+                  Terms &amp; Conditions
+                </Link>
+                .
+              </p>
+            </section>
+          </Reveal>
+        </div>
+      </section>
+    </Layout>
+  );
+}

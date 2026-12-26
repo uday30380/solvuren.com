@@ -1,0 +1,44 @@
+:root {
+  /* Exact Colors Sampled From Official Solvuren Logo (#00264A / #029688) */
+  --color-primary-navy: #00264A;
+  --color-navy-deep: #001B35;
+  --color-navy-hover: #0B365E;
+  --color-on-primary-navy: #FFFFFF;
+
+  --color-primary-teal: #029688;
+  --color-teal-deep: #006B60;
+  --color-teal-bright: #16BDA8;
+  --color-on-primary-teal: #FFFFFF;
+  --color-on-teal-deep: #FFFFFF;
+
+  /* Editorial Surfaces & Ink */
+  --color-surface-white: #FFFFFF;
+  --color-background-mist: #F6F8F9;
+  --color-surface-subtle: #EDF1F3;
+  --color-text-primary: #132334;
+  --color-text-secondary: #536475;
+
+  /* Restrained Brand Tints */
+  --color-navy-tint: #EDF2F7;
+  --color-navy-soft: #C7D4E1;
+  --color-teal-tint: #E8F6F4;
+  --color-teal-soft: #B9E5DE;
+
+  /* Crisp Structural Rules */
+  --color-outline: #DCE2E6;
+  --color-outline-strong: #B1BDC6;
+
+  /* Calm Banking-Grade Status Tokens */
+  --color-error: #B42318;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FEF3F2;
+  --color-on-error-container: #7A271A;
+  --color-success: #006B60;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E8F6F4;
+  --color-on-success-container: #003D36;
+
+  /* Elevation (used sparingly) */
+  --shadow-subtle: 0 1px 2px rgba(0, 38, 74, 0.05);
+  --shadow-drawer: 0 12px 40px rgba(0, 27, 53, 0.16);
+}

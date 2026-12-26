@@ -1,0 +1,21 @@
+{
+  "name": "Solvuren Healthcare Solutions",
+  "short_name": "Solvuren",
+  "description": "Medical billing, coding, revenue cycle management, denial management, insurance verification, patient support, and medical scribe services.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#00264A",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
