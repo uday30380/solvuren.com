@@ -11,6 +11,7 @@ import {
   FileText,
   Home,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -96,11 +97,28 @@ const CMS_KEYS = [
 ];
 
 export default function AdminDashboard() {
-  const { user, isAdmin, loading: authLoading, isFirebaseConfigured, signIn, logout } = useAuth();
+  const {
+    user,
+    isAdmin,
+    loading: authLoading,
+    hasPasswordProvider,
+    isFirebaseConfigured,
+    signIn,
+    signInWithGoogle,
+    sendPasswordReset,
+    setOrUpdatePassword,
+    logout,
+  } = useAuth();
   const { content, docExists } = useSiteContent();
 
   const [section, setSection] = useState('leads');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [dismissPwdBanner, setDismissPwdBanner] = useState(false);
 
   // Leads state
   const [leadTab, setLeadTab] = useState(COLLECTIONS.CONSULTATIONS);
@@ -328,7 +346,12 @@ export default function AdminDashboard() {
     return (
       <>
         <SeoHead title="Admin Sign In" path="/admin" noIndex />
-        <AdminLogin onSignIn={signIn} isFirebaseConfigured={isFirebaseConfigured} />
+        <AdminLogin
+          onSignIn={signIn}
+          onSignInWithGoogle={signInWithGoogle}
+          onSendPasswordReset={sendPasswordReset}
+          isFirebaseConfigured={isFirebaseConfigured}
+        />
       </>
     );
   }
@@ -439,6 +462,20 @@ export default function AdminDashboard() {
 
       <div className="pt-4 border-t border-outline/80 flex flex-col gap-2">
         <span className="px-2 font-body text-[12px] text-text-secondary truncate">{user.email}</span>
+        <button
+          type="button"
+          onClick={() => {
+            setPasswordError('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setPasswordModalOpen(true);
+            setSidebarOpen(false);
+          }}
+          className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-primary-teal/40 bg-teal-tint/60 px-2.5 py-2 font-label text-[12px] text-teal-deep hover:bg-primary-teal hover:text-white transition-colors"
+        >
+          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{hasPasswordProvider ? 'Change Password' : 'Set Password'}</span>
+        </button>
         <div className="grid grid-cols-2 gap-2">
           <Link
             to="/"
@@ -934,6 +971,174 @@ export default function AdminDashboard() {
         onCancel={() => setResetTargetKey(null)}
         onConfirm={handleConfirmReset}
       />
+
+      {passwordModalOpen && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-navy-deep/45 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pwd-modal-title"
+        >
+          <div className="w-full max-w-md rounded-md border border-white/80 bg-white/95 p-6 shadow-2xl flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="pwd-modal-title" className="font-headline text-title-lg text-primary-navy">
+                  {hasPasswordProvider ? 'Change Admin Password' : 'Set Email/Password Login'}
+                </h2>
+                <p className="font-body text-body-sm text-text-secondary mt-1">
+                  Saved securely (hashed) inside Firebase Authentication for{' '}
+                  <span className="font-medium text-primary-navy">{user.email}</span> — never stored in Firestore.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setPasswordModalOpen(false)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-outline text-text-secondary hover:text-primary-navy"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {passwordError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-sm border border-error/40 bg-error-container p-3 text-on-error-container font-body text-body-sm"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{passwordError}</span>
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (newPassword.length < 10) {
+                  setPasswordError('Password must be at least 10 characters long.');
+                  return;
+                }
+                if (newPassword !== confirmPassword) {
+                  setPasswordError('New password and confirmation do not match.');
+                  return;
+                }
+                setPasswordError('');
+                setPasswordSaving(true);
+                try {
+                  await setOrUpdatePassword(newPassword);
+                  setPasswordModalOpen(false);
+                  setNewPassword('');
+                  setConfirmPassword('');
+                  notify('success', 'Password saved securely in Firebase Authentication.');
+                } catch (err) {
+                  if (err?.code === 'auth/requires-recent-login') {
+                    setPasswordError(
+                      'For security, please sign out, sign back in with Google, and try again.'
+                    );
+                  } else if (err?.code === 'auth/weak-password') {
+                    setPasswordError('Please choose a stronger password.');
+                  } else if (err?.code === 'auth/operation-not-allowed') {
+                    setPasswordError(
+                      'Enable Email/Password sign-in inside Firebase Console -> Authentication -> Sign-in method.'
+                    );
+                  } else {
+                    setPasswordError(err?.message || 'Could not update password.');
+                  }
+                } finally {
+                  setPasswordSaving(false);
+                }
+              }}
+              className="flex flex-col gap-3.5"
+            >
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-sm uppercase tracking-[0.06em] text-text-secondary">
+                  New Password (min 10 characters)
+                </span>
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full rounded-sm border border-outline bg-white px-3.5 py-2.5 font-body text-body-md text-text-primary focus:border-primary-navy focus:outline-none focus:ring-1 focus:ring-primary-navy"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-sm uppercase tracking-[0.06em] text-text-secondary">
+                  Confirm New Password
+                </span>
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full rounded-sm border border-outline bg-white px-3.5 py-2.5 font-body text-body-md text-text-primary focus:border-primary-navy focus:outline-none focus:ring-1 focus:ring-primary-navy"
+                />
+              </label>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPasswordModalOpen(false)}
+                  className="rounded-sm border border-outline bg-white px-4 py-2 font-label text-label-md text-primary-navy hover:bg-background-mist"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={passwordSaving}
+                  className="inline-flex items-center gap-2 rounded-sm bg-primary-navy px-4 py-2 font-label text-label-md text-white hover:bg-teal-deep disabled:opacity-60"
+                >
+                  {passwordSaving ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <span>Save Password</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {!hasPasswordProvider && !dismissPwdBanner && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm rounded-md border border-primary-teal/40 bg-primary-navy text-white p-4 shadow-xl flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-2">
+            <span className="font-label text-[13px] font-semibold text-teal-bright">
+              Optional: Set a backup password
+            </span>
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={() => setDismissPwdBanner(true)}
+              className="text-navy-soft hover:text-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <p className="font-body text-[12.5px] text-navy-soft leading-snug">
+            You signed in with Google. Set a password now if you also want Email/Password login.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setPasswordError('');
+              setNewPassword('');
+              setConfirmPassword('');
+              setPasswordModalOpen(true);
+            }}
+            className="self-start rounded-sm bg-primary-teal px-3 py-1.5 font-label text-[12px] text-white hover:bg-teal-deep"
+          >
+            Set Password Now
+          </button>
+        </div>
+      )}
     </div>
   );
 }

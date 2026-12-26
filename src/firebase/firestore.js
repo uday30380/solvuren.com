@@ -23,6 +23,11 @@ export const COLLECTIONS = {
   ADMINS: 'admins',
 };
 
+export const ALLOWED_ADMIN_EMAILS = new Set([
+  'udaykiranvempati123@gmail.com',
+  'sune.haveesh@gmail.com',
+]);
+
 function createBackendError(code, message) {
   const err = new Error(message);
   err.code = code;
@@ -135,7 +140,15 @@ export async function checkAdminAuthorization(user) {
       return true;
     }
   } catch {
-    // Fall back to /admins/{uid} lookup if token refresh fails.
+    // Fall back to verified email allowlist / /admins/{uid} lookup if token refresh fails.
+  }
+
+  if (
+    user.emailVerified === true &&
+    typeof user.email === 'string' &&
+    ALLOWED_ADMIN_EMAILS.has(user.email.trim().toLowerCase())
+  ) {
+    return true;
   }
 
   try {
