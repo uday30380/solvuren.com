@@ -108,6 +108,7 @@ export function HomeEditor({ draft, setDraft, saving, dirty, onSave, onReset, on
   const hero = draft.hero || {};
   const standards = draft.standards || {};
   const whyChoose = draft.whyChoose || {};
+  const staffing = draft.staffing || {};
   const servicesSection = draft.servicesSection || {};
   const process = draft.process || {};
   const specialtiesSection = draft.specialtiesSection || {};
@@ -235,6 +236,50 @@ export function HomeEditor({ draft, setDraft, saving, dirty, onSave, onReset, on
           items={whyChoose.items}
           defaultItem={{ title: 'New Advantage', description: '' }}
           onChange={(v) => updateSection('whyChoose', { items: v })}
+        />
+      </SectionCard>
+
+      <SectionCard
+        title="Certified Medical Coding Staffing & Consulting"
+        subtitle="Staffing headline, key benefits cards, and coding specialty tags."
+        visible={staffing.visible}
+        onToggleVisible={(v) => updateSection('staffing', { visible: v })}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <TextField
+            label="Eyebrow"
+            value={staffing.eyebrow}
+            onChange={(v) => updateSection('staffing', { eyebrow: v })}
+          />
+          <TextField
+            label="Button Text"
+            value={staffing.ctaLabel}
+            onChange={(v) => updateSection('staffing', { ctaLabel: v })}
+          />
+        </div>
+        <TextField
+          label="Heading"
+          value={staffing.heading}
+          onChange={(v) => updateSection('staffing', { heading: v })}
+        />
+        <TextAreaField
+          label="Description"
+          value={staffing.description}
+          rows={3}
+          onChange={(v) => updateSection('staffing', { description: v })}
+        />
+        <StringListEditor
+          label="Coding Specialty Tags"
+          items={staffing.specialties}
+          onChange={(v) => updateSection('staffing', { specialties: v })}
+          addLabel="Add Specialty Tag"
+        />
+        <CardArrayEditor
+          title="Key Benefits"
+          items={staffing.items}
+          withIcon
+          defaultItem={{ icon: 'BadgeCheck', title: 'New Benefit', description: '' }}
+          onChange={(v) => updateSection('staffing', { items: v })}
         />
       </SectionCard>
 

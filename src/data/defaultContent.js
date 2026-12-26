@@ -121,6 +121,60 @@ export const DEFAULT_SITE_CONTENT = {
         },
       ],
     },
+    staffing: {
+      visible: true,
+      eyebrow: 'Certified Medical Coding Staffing & Consulting Services',
+      heading: 'Simplify Your Revenue Cycle Hiring with Qualified Coding Professionals.',
+      description:
+        'We provide experienced and certified medical coding professionals to healthcare organizations, hospitals, physician practices, and revenue cycle management companies. Our staffing solutions help you find the right coding talent for your specific business needs without the time and effort involved in traditional recruitment.',
+      ctaLabel: 'Request Coding Talent',
+      ctaTo: '/consultation',
+      specialties: ['ED', 'SDS', 'OBS', 'E/M', 'HCC', 'Radiology', 'Surgical'],
+      items: [
+        {
+          id: 'stf-1',
+          icon: 'Award',
+          title: 'Certified Professionals',
+          description:
+            'Access qualified CPC, CCS, and other credentialed medical coding professionals.',
+        },
+        {
+          id: 'stf-2',
+          icon: 'UserSearch',
+          title: 'Hassle-Free Recruitment',
+          description:
+            'We identify, screen, and present suitable candidates for your open positions.',
+        },
+        {
+          id: 'stf-3',
+          icon: 'BadgeCheck',
+          title: 'Pre-Screened Candidates',
+          description:
+            'Save time with candidates whose qualifications and credentials have been verified.',
+        },
+        {
+          id: 'stf-4',
+          icon: 'SlidersHorizontal',
+          title: 'Flexible Staffing Solutions',
+          description:
+            'Find professionals for full-time, part-time, contract, or project-based requirements.',
+        },
+        {
+          id: 'stf-5',
+          icon: 'Zap',
+          title: 'Faster Hiring',
+          description:
+            'Reduce recruitment delays and keep your revenue cycle operations running smoothly.',
+        },
+        {
+          id: 'stf-6',
+          icon: 'Target',
+          title: 'Right Talent, Right Fit',
+          description:
+            'Get coding professionals with experience in specialties such as ED, SDS, OBS, E/M, HCC, radiology, and surgical coding.',
+        },
+      ],
+    },
     servicesSection: {
       visible: true,
       eyebrow: '',
