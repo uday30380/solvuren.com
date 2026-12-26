@@ -4,8 +4,7 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import { ArrowRight } from 'lucide-react';
 import { DynamicIcon } from '../common/IconMap';
 import { useSiteContent } from '../../context/SiteContentContext';
-
-const NODE_ANGLES = [-90, -30, 30, 90, 150, 210];
+import { getAllDisplayServices } from '../../utils/serviceDisplay';
 
 const SHORT_LABELS = {
   'medical-billing-coding': 'Billing',
@@ -14,6 +13,7 @@ const SHORT_LABELS = {
   'denial-management': 'Appeals',
   'patient-representative': 'Patient Help',
   'medical-scribe': 'Scribe',
+  'medical-coding-staffing': 'Staffing',
 };
 
 /**
@@ -24,7 +24,8 @@ const SHORT_LABELS = {
 export function HeroLogoShowcase3D() {
   const { content } = useSiteContent();
   const markUrl = content.settings?.markLightUrl || '/images/solvuren-mark.png';
-  const services = (Array.isArray(content.services?.items) ? content.services.items : []).slice(0, 6);
+  const services = getAllDisplayServices(content).slice(0, 7);
+  const total = Math.max(services.length, 1);
   const prefersReduced = useReducedMotion();
   const containerRef = useRef(null);
   const [hoveredSlug, setHoveredSlug] = useState(null);
@@ -144,7 +145,7 @@ export function HeroLogoShowcase3D() {
             className="absolute inset-0 h-full w-full overflow-visible"
           >
             {services.map((service, idx) => {
-              const angle = NODE_ANGLES[idx] ?? idx * 60 - 90;
+              const angle = -90 + (idx * 360) / total;
               const rad = (angle * Math.PI) / 180;
               const x2 = 50 + Math.cos(rad) * 46;
               const y2 = 50 + Math.sin(rad) * 46;
@@ -183,9 +184,9 @@ export function HeroLogoShowcase3D() {
           </span>
         </div>
 
-        {/* 6 Crisp Interactive Service Pills — generous spacing, zero bitmap blur */}
+        {/* Crisp Interactive Service Pills — evenly spaced around emblem, zero bitmap blur */}
         {services.map((service, idx) => {
-          const angle = NODE_ANGLES[idx] ?? idx * 60 - 90;
+          const angle = -90 + (idx * 360) / total;
           const rad = (angle * Math.PI) / 180;
           // Slightly wider horizontal ellipse on desktop keeps side labels well clear of the center emblem
           const rx = 49;

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { DynamicIcon } from '../common/IconMap';
+import { useSiteContent } from '../../context/SiteContentContext';
+import { getAllDisplayServices } from '../../utils/serviceDisplay';
 
 const SLICE_PALETTE = [
   { top: '#00264A', side: '#00152B' },
@@ -11,6 +13,7 @@ const SLICE_PALETTE = [
   { top: '#16BDA8', side: '#0C8778' },
   { top: '#164E63', side: '#0B2D3A' },
   { top: '#006B60', side: '#00453E' },
+  { top: '#0E7490', side: '#084B5E' },
 ];
 
 const SHORT_BUTTON_LABELS = {
@@ -20,6 +23,7 @@ const SHORT_BUTTON_LABELS = {
   'denial-management': 'Denial Appeals',
   'patient-representative': 'Patient Support',
   'medical-scribe': 'Medical Scribe',
+  'medical-coding-staffing': 'Certified Medical Coding Staffing & Consulting',
 };
 
 function polar(cx, cy, r, deg) {
@@ -47,8 +51,12 @@ function donutArcPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
  * Auto-cycles every 1 second and pauses immediately on hover or focus.
  */
 export function RcmDonut3D({ services = [] }) {
+  const { content } = useSiteContent();
   const prefersReduced = useReducedMotion();
-  const list = Array.isArray(services) ? services.slice(0, 6) : [];
+  const combined = getAllDisplayServices(
+    services?.length ? { ...content, services: { ...content.services, items: services } } : content
+  );
+  const list = combined.slice(0, 7);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -209,6 +217,7 @@ export function RcmDonut3D({ services = [] }) {
             const pal = SLICE_PALETTE[idx % SLICE_PALETTE.length];
             const label =
               SHORT_BUTTON_LABELS[svc.slug] || svc.shortTitle || svc.title;
+            const spanFullRow = list.length === 7 && idx === 6;
             return (
               <button
                 key={svc.id || svc.slug}
@@ -216,8 +225,10 @@ export function RcmDonut3D({ services = [] }) {
                 onClick={() => setActiveIndex(idx)}
                 onMouseEnter={() => setActiveIndex(idx)}
                 className={`flex items-center gap-2 rounded-md border px-3.5 py-2.5 text-left transition-all duration-200 ${
+                  spanFullRow ? 'col-span-2 sm:col-span-3 justify-center' : ''
+                } ${
                   isActive
-                    ? 'border-primary-navy bg-primary-navy text-white shadow-[0_6px_16px_rgba(0,38,74,0.22)] scale-[1.02]'
+                    ? 'border-primary-navy bg-primary-navy text-white shadow-[0_6px_16px_rgba(0,38,74,0.22)] scale-[1.01]'
                     : 'border-outline bg-surface-white text-primary-navy hover:border-primary-teal'
                 }`}
               >
