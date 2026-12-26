@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { DynamicIcon } from '../common/IconMap';
 import { useSiteContent } from '../../context/SiteContentContext';
 
-const NODE_POSITIONS = [
-  { angle: -90, depth: 36 },
-  { angle: -30, depth: 52 },
-  { angle: 30, depth: 28 },
-  { angle: 90, depth: 46 },
-  { angle: 150, depth: 30 },
-  { angle: 210, depth: 48 },
-];
+const NODE_ANGLES = [-90, -30, 30, 90, 150, 210];
 
 const SHORT_LABELS = {
   'medical-billing-coding': 'Billing',
@@ -23,8 +17,9 @@ const SHORT_LABELS = {
 };
 
 /**
- * Large interactive 3D orbital showcase centered on the official Solvuren emblem.
- * Automatically highlights the next service node every 1 second and pauses on hover.
+ * Razor-sharp interactive 3D orbital showcase centered on the official Solvuren emblem.
+ * Keeps generous spacing around every node, crisp orbital connector tracks,
+ * zero overlapping caption chip, and sharp text rendering with 2s auto-cycling.
  */
 export function HeroLogoShowcase3D() {
   const { content } = useSiteContent();
@@ -46,31 +41,26 @@ export function HeroLogoShowcase3D() {
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-10, 10]), {
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), {
     stiffness: 180,
-    damping: 22,
+    damping: 24,
   });
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), {
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), {
     stiffness: 180,
-    damping: 22,
+    damping: 24,
   });
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
   });
-  const scrollTiltX = useTransform(scrollYProgress, [0, 1], [0, 14]);
-  const scrollY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  const scrollY = useTransform(scrollYProgress, [0, 1], [0, -20]);
 
   const handleMouseMove = (e) => {
     if (prefersReduced || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
     mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handleMouseEnter = () => {
-    setPaused(true);
   };
 
   const handleMouseLeave = () => {
@@ -86,157 +76,180 @@ export function HeroLogoShowcase3D() {
   return (
     <div
       ref={containerRef}
-      onMouseEnter={handleMouseEnter}
+      onMouseEnter={() => setPaused(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative mx-auto flex h-[335px] sm:h-[465px] w-full max-w-[500px] items-center justify-center select-none"
-      style={{ perspective: '1200px' }}
+      className="relative mx-auto flex w-full max-w-[540px] flex-col items-center gap-10 sm:gap-12 pt-5 sm:pt-6 select-none"
     >
-      {/* Subtle architectural glow backdrop (exact brand colors) */}
+      {/* Orbital Stage */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-4 rounded-full blur-3xl opacity-40"
-        style={{
-          background:
-            'radial-gradient(circle at 35% 30%, rgba(2,150,136,0.48), transparent 58%), radial-gradient(circle at 70% 70%, rgba(0,38,74,0.34), transparent 62%)',
-        }}
-      />
-
-      <motion.div
-        style={{
-          rotateX: prefersReduced ? 0 : rotateX,
-          rotateY: prefersReduced ? 0 : rotateY,
-          y: prefersReduced ? 0 : scrollY,
-          transformStyle: 'preserve-3d',
-        }}
-        className="relative h-full w-full flex items-center justify-center"
+        className="relative flex h-[300px] w-[300px] sm:h-[430px] sm:w-[430px] items-center justify-center"
+        style={{ perspective: '1400px' }}
       >
-        <motion.div
+        {/* Subtle clean brand radial backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-4 rounded-full blur-3xl opacity-30"
           style={{
-            rotateX: prefersReduced ? 0 : scrollTiltX,
+            background:
+              'radial-gradient(circle at 38% 32%, rgba(2,150,136,0.42), transparent 56%), radial-gradient(circle at 68% 68%, rgba(0,38,74,0.28), transparent 60%)',
+          }}
+        />
+
+        {/* Gently tilted 3D background rings (kept strictly behind nodes & text for 100% sharpness) */}
+        <motion.div
+          aria-hidden="true"
+          style={{
+            rotateX: prefersReduced ? 0 : rotateX,
+            rotateY: prefersReduced ? 0 : rotateY,
+            y: prefersReduced ? 0 : scrollY,
             transformStyle: 'preserve-3d',
           }}
-          className="relative h-[264px] w-[264px] sm:h-[388px] sm:w-[388px] flex items-center justify-center"
+          className="pointer-events-none absolute inset-0"
         >
-          {/* Outer tilted 3D orbital ring */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full border border-primary-navy/20"
-            style={{
-              transform: 'rotateX(62deg) rotateZ(-14deg) translateZ(-20px)',
-              boxShadow: 'inset 0 0 32px rgba(2,150,136,0.10)',
-            }}
-          />
+          {/* Crisp flat node track circle */}
+          <div className="absolute inset-[4%] rounded-full border border-primary-navy/15" />
 
-          {/* Second tilted teal accent orbital ring (tilt wrapper keeps 3D angle while spinning) */}
+          {/* Tilted architectural ellipse ring */}
           <div
-            aria-hidden="true"
-            className="absolute inset-[10%]"
+            className="absolute inset-[-2%]"
             style={{
-              transform: 'rotateX(68deg) rotateY(14deg) translateZ(-6px)',
+              transform: 'rotateX(62deg) rotateZ(-14deg)',
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            <div className="h-full w-full rounded-full border-[1.5px] border-primary-navy/20 shadow-[inset_0_0_24px_rgba(2,150,136,0.08)]" />
+          </div>
+
+          {/* Tilted spinning dashed teal ring */}
+          <div
+            className="absolute inset-[6%]"
+            style={{
+              transform: 'rotateX(66deg) rotateY(14deg)',
               transformStyle: 'preserve-3d',
             }}
           >
             <motion.div
               animate={prefersReduced ? undefined : { rotateZ: 360 }}
               transition={{ duration: 42, repeat: Infinity, ease: 'linear' }}
-              className="h-full w-full rounded-full border-[1.5px] border-dashed border-primary-teal/55"
+              className="h-full w-full rounded-full border-[1.5px] border-dashed border-primary-teal/65"
             />
           </div>
 
-          {/* Flat reference halo */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-[16%] rounded-full border border-outline bg-white/45 backdrop-blur-[2px]"
-            style={{ transform: 'translateZ(-10px)' }}
-          />
-
-          {/* Larger Elevated 3D Core Medallion with Official Solvuren Emblem */}
-          <div
-            className="relative z-10 flex h-32 w-32 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full border-2 border-white/95 bg-gradient-to-br from-white via-[#F9FCFD] to-[#E6EEF3]"
-            style={{
-              transform: 'translateZ(42px)',
-              boxShadow:
-                '0 24px 48px rgba(0,38,74,0.20), 0 6px 12px rgba(2,150,136,0.14), inset 0 2px 6px rgba(255,255,255,0.9)',
-            }}
+          {/* Crisp SVG spoke connectors from center out to all 6 nodes */}
+          <svg
+            viewBox="0 0 100 100"
+            className="absolute inset-0 h-full w-full overflow-visible"
           >
-            <div
-              aria-hidden="true"
-              className="absolute -inset-[3px] -z-10 rounded-full bg-gradient-to-b from-primary-teal/30 to-primary-navy/25"
-            />
-            <img
-              src={markUrl}
-              alt="Solvuren emblem"
-              className="h-16 w-16 sm:h-24 sm:w-24 object-contain drop-shadow-sm"
-            />
-            <span className="mt-0.5 sm:mt-1 font-display text-[11px] sm:text-[13px] font-bold tracking-[0.14em] text-primary-navy uppercase">
-              Solvuren
-            </span>
-          </div>
-
-          {/* 6 Bigger Interactive 3D Floating Service Nodes */}
-          {services.map((service, idx) => {
-            const pos = NODE_POSITIONS[idx] || { angle: idx * 60, depth: 30 };
-            const rad = (pos.angle * Math.PI) / 180;
-            const radiusPct = 46;
-            const left = 50 + Math.cos(rad) * radiusPct;
-            const top = 50 + Math.sin(rad) * radiusPct;
-            const isHighlighted = activeService?.slug === service.slug;
-
-            return (
-              <Link
-                key={service.id || service.slug}
-                to={service.path || `/services/${service.slug}`}
-                onMouseEnter={() => {
-                  setHoveredSlug(service.slug);
-                  setAutoIdx(idx);
-                }}
-                onMouseLeave={() => setHoveredSlug(null)}
-                onFocus={() => {
-                  setHoveredSlug(service.slug);
-                  setAutoIdx(idx);
-                }}
-                onBlur={() => setHoveredSlug(null)}
-                style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                  transform: `translate(-50%, -50%) translateZ(${isHighlighted ? pos.depth + 26 : pos.depth}px)`,
-                }}
-                className={`group absolute z-20 inline-flex items-center gap-2 rounded-full border-2 px-3 sm:px-4 py-1.5 sm:py-2 transition-all duration-300 whitespace-nowrap ${
-                  isHighlighted
-                    ? 'border-primary-teal bg-primary-navy text-white shadow-[0_16px_32px_rgba(0,38,74,0.30)] scale-110'
-                    : 'border-white/95 bg-white/95 text-primary-navy shadow-[0_10px_24px_rgba(0,38,74,0.12)] hover:border-primary-teal'
-                }`}
-              >
-                <DynamicIcon
-                  name={service.icon}
-                  className={`h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0 ${
-                    isHighlighted ? 'text-teal-bright' : 'text-primary-teal'
-                  }`}
+            {services.map((service, idx) => {
+              const angle = NODE_ANGLES[idx] ?? idx * 60 - 90;
+              const rad = (angle * Math.PI) / 180;
+              const x2 = 50 + Math.cos(rad) * 46;
+              const y2 = 50 + Math.sin(rad) * 46;
+              const isHighlighted = activeService?.slug === service.slug;
+              return (
+                <line
+                  key={`spoke-${service.id || idx}`}
+                  x1="50"
+                  y1="50"
+                  x2={x2}
+                  y2={y2}
+                  stroke={isHighlighted ? '#029688' : 'rgba(0,38,74,0.14)'}
+                  strokeWidth={isHighlighted ? 0.65 : 0.35}
+                  strokeDasharray={isHighlighted ? 'none' : '1.4 1.4'}
                 />
-                <span className="font-label text-[11.5px] sm:text-[13.5px] font-semibold">
-                  {SHORT_LABELS[service.slug] || service.shortTitle}
-                </span>
-              </Link>
-            );
-          })}
+              );
+            })}
+          </svg>
         </motion.div>
-      </motion.div>
 
-      {/* Clean floating tooltip chip showing active node */}
-      <div className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap">
-        <span className="inline-flex items-center gap-2 rounded-full border border-outline bg-white/95 backdrop-blur-sm px-4 py-1.5 font-label text-[12px] text-text-secondary shadow-sm">
+        {/* Center Solvuren Emblem Medallion — razor-sharp, clean margin */}
+        <div
+          className="relative z-10 flex h-28 w-28 sm:h-[154px] sm:w-[154px] flex-col items-center justify-center rounded-full border border-outline/90 bg-white"
+          style={{
+            boxShadow:
+              '0 18px 40px rgba(0,38,74,0.15), 0 4px 0 #E1E8EE, inset 0 2px 4px rgba(255,255,255,1)',
+          }}
+        >
+          <img
+            src={markUrl}
+            alt="Solvuren emblem"
+            className="h-14 w-14 sm:h-[82px] sm:w-[82px] object-contain"
+          />
+          <span className="mt-1 font-display text-[10px] sm:text-[12px] font-bold tracking-[0.16em] text-primary-navy uppercase">
+            Solvuren
+          </span>
+        </div>
+
+        {/* 6 Crisp Interactive Service Pills — generous spacing, zero bitmap blur */}
+        {services.map((service, idx) => {
+          const angle = NODE_ANGLES[idx] ?? idx * 60 - 90;
+          const rad = (angle * Math.PI) / 180;
+          // Slightly wider horizontal ellipse on desktop keeps side labels well clear of the center emblem
+          const rx = 49;
+          const ry = 46;
+          const left = 50 + Math.cos(rad) * rx;
+          const top = 50 + Math.sin(rad) * ry;
+          const isHighlighted = activeService?.slug === service.slug;
+
+          return (
+            <Link
+              key={service.id || service.slug}
+              to={service.path || `/services/${service.slug}`}
+              onMouseEnter={() => {
+                setHoveredSlug(service.slug);
+                setAutoIdx(idx);
+              }}
+              onMouseLeave={() => setHoveredSlug(null)}
+              onFocus={() => {
+                setHoveredSlug(service.slug);
+                setAutoIdx(idx);
+              }}
+              onBlur={() => setHoveredSlug(null)}
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                transform: 'translate(-50%, -50%)',
+              }}
+              className={`group absolute z-20 inline-flex items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-4 py-1.5 sm:py-2 whitespace-nowrap transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-navy ${
+                isHighlighted
+                  ? 'border-primary-teal bg-primary-navy text-white ring-4 ring-primary-teal/20 shadow-[0_12px_28px_rgba(0,38,74,0.28)]'
+                  : 'border-outline bg-white text-primary-navy shadow-[0_8px_20px_rgba(0,38,74,0.09)] hover:border-primary-teal'
+              }`}
+            >
+              <DynamicIcon
+                name={service.icon}
+                className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${
+                  isHighlighted ? 'text-teal-bright' : 'text-primary-teal'
+                }`}
+                strokeWidth={2.1}
+              />
+              <span className="font-label text-[11px] sm:text-[13px] font-semibold tracking-[-0.005em]">
+                {SHORT_LABELS[service.slug] || service.shortTitle}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Caption Chip in normal layout flow — guaranteed clean gap below "Appeals" */}
+      {activeService && (
+        <Link
+          to={activeService.path || `/services/${activeService.slug}`}
+          className="inline-flex items-center gap-2.5 rounded-full border border-outline bg-white px-4 py-2 font-label text-[12.5px] font-medium text-primary-navy shadow-[0_8px_20px_rgba(0,38,74,0.06)] hover:border-primary-teal transition-colors"
+        >
           <span
-            className={`h-2 w-2 rounded-full ${paused ? 'bg-primary-navy' : 'bg-primary-teal animate-pulse'}`}
+            className={`h-2 w-2 rounded-full shrink-0 ${
+              paused ? 'bg-primary-navy' : 'bg-primary-teal animate-pulse'
+            }`}
             aria-hidden="true"
           />
-          {activeService
-            ? `${activeService.shortTitle}${paused ? ' — Paused' : ''}`
-            : 'Hover or click any node to explore'}
-        </span>
-      </div>
+          <span>{activeService.title}</span>
+          <ArrowRight className="h-3.5 w-3.5 text-primary-teal shrink-0" aria-hidden="true" />
+        </Link>
+      )}
     </div>
   );
 }
