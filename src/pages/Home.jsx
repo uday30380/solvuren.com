@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Lock, Minus } from 'lucide-react';
 import { Layout } from '../components/layout/Layout';
 import { SeoHead } from '../components/common/SeoHead';
-import { BrandLogo } from '../components/common/BrandLogo';
 import { Button } from '../components/common/Button';
 import { Reveal } from '../components/common/Reveal';
 import { DynamicIcon } from '../components/common/IconMap';
@@ -61,10 +60,8 @@ export default function Home() {
           }}
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            {/* Left: Crisp Logo directly on canvas + Brief About Company + Dual Actions */}
+            {/* Left: Clean Headline + Brief About Company + Dual Actions */}
             <Reveal immediate className="lg:col-span-6 flex flex-col items-start gap-5">
-              <BrandLogo variant="light" size="lg" />
-
               {hero.heading && (
                 <h1 className="font-display text-[34px] sm:text-[46px] leading-[1.1] tracking-[-0.025em] font-bold text-primary-navy text-balance">
                   {hero.heading}
