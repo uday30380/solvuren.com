@@ -10,8 +10,9 @@ export const COMPANY_INFO = {
   legalEntity: '[Solvuren Healthcare Solutions Legal Entity Name]',
   // Update this single value to your exact purchased .com domain (no trailing slash)
   domain: 'https://solvuren.com',
-  email: '[contact@solvuren-placeholder.com]',
-  privacyEmail: '[privacy@solvuren-placeholder.com]',
+  email: 'hr@solvuren.com',
+  secondaryEmail: 'SamanthaJ@solvuren.com',
+  privacyEmail: 'hr@solvuren.com',
   phone: '[+1 (000) 000-0000]',
   address: '[Company Street Address, City, State ZIP]',
   addressDetailed: '[Street Address, Suite #, City, State ZIP]',

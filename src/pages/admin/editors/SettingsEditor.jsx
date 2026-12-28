@@ -137,7 +137,12 @@ export function SettingsEditor({ draft, setDraft, saving, dirty, onSave, onReset
         subtitle="Displayed in the footer, Contact page, and Legal pages."
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <TextField label="Email" value={draft.email} onChange={(v) => update({ email: v })} />
+          <TextField label="Primary Email (HR)" value={draft.email} onChange={(v) => update({ email: v })} />
+          <TextField
+            label="Secondary Email"
+            value={draft.secondaryEmail}
+            onChange={(v) => update({ secondaryEmail: v })}
+          />
           <TextField
             label="Privacy Contact Email"
             value={draft.privacyEmail}

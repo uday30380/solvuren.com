@@ -45,7 +45,8 @@ export default function Contact() {
   const settings = content.settings || {};
 
   const details = [
-    { type: 'email', label: 'Company Email', value: settings.email, Icon: Mail },
+    { type: 'email', label: 'HR & General Email', value: settings.email, Icon: Mail },
+    { type: 'email', label: 'Direct Contact Email', value: settings.secondaryEmail, Icon: Mail },
     { type: 'phone', label: 'Phone Number', value: settings.phone, Icon: Phone },
     {
       type: 'address',

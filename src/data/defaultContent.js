@@ -20,6 +20,7 @@ export const DEFAULT_SITE_CONTENT = {
     domain: COMPANY_INFO.domain,
     legalEntity: COMPANY_INFO.legalEntity,
     email: COMPANY_INFO.email,
+    secondaryEmail: COMPANY_INFO.secondaryEmail,
     privacyEmail: COMPANY_INFO.privacyEmail,
     phone: COMPANY_INFO.phone,
     address: COMPANY_INFO.address,

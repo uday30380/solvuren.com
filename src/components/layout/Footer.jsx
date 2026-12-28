@@ -34,7 +34,28 @@ export function Footer() {
               </p>
             )}
             <div className="flex flex-col gap-1.5 font-body text-body-sm text-navy-soft/90 pt-1">
-              {settings.email && <span>{settings.email}</span>}
+              {settings.email &&
+                (settings.email.includes('[') ? (
+                  <span>{settings.email}</span>
+                ) : (
+                  <a
+                    href={`mailto:${settings.email.trim()}`}
+                    className="hover:text-on-primary-navy transition-colors"
+                  >
+                    {settings.email}
+                  </a>
+                ))}
+              {settings.secondaryEmail &&
+                (settings.secondaryEmail.includes('[') ? (
+                  <span>{settings.secondaryEmail}</span>
+                ) : (
+                  <a
+                    href={`mailto:${settings.secondaryEmail.trim()}`}
+                    className="hover:text-on-primary-navy transition-colors"
+                  >
+                    {settings.secondaryEmail}
+                  </a>
+                ))}
               {settings.phone && <span>{settings.phone}</span>}
               {settings.address && <span>{settings.address}</span>}
             </div>
