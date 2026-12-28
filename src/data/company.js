@@ -13,7 +13,7 @@ export const COMPANY_INFO = {
   email: 'hr@solvuren.com',
   secondaryEmail: 'SamanthaJ@solvuren.com',
   privacyEmail: 'hr@solvuren.com',
-  phone: '[+1 (000) 000-0000]',
+  phone: '+1 (812) 223-7047',
   address: '[Company Street Address, City, State ZIP]',
   addressDetailed: '[Street Address, Suite #, City, State ZIP]',
   hours: '[Mon–Fri, 8:00 AM – 6:00 PM EST]',

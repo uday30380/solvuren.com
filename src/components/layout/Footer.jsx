@@ -56,7 +56,17 @@ export function Footer() {
                     {settings.secondaryEmail}
                   </a>
                 ))}
-              {settings.phone && <span>{settings.phone}</span>}
+              {settings.phone &&
+                (settings.phone.includes('[') ? (
+                  <span>{settings.phone}</span>
+                ) : (
+                  <a
+                    href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`}
+                    className="hover:text-on-primary-navy transition-colors"
+                  >
+                    {settings.phone}
+                  </a>
+                ))}
               {settings.address && <span>{settings.address}</span>}
             </div>
           </div>
