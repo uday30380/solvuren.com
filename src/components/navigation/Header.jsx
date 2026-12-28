@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, ShieldCheck, X } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { useAuth } from '../../context/AuthContext';
 import { BrandLogo } from '../common/BrandLogo';
 import { isSafeUrl } from '../../utils/validation';
 
@@ -10,7 +11,9 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const { content } = useSiteContent();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const { settings } = content;
+  const canSeeAdmin = Boolean(!authLoading && user && isAdmin);
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -60,7 +63,10 @@ export function Header() {
         </Link>
 
         {navItems.length > 0 && (
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-8">
+          <nav
+            aria-label="Primary Navigation"
+            className={`hidden lg:flex items-center ${canSeeAdmin ? 'gap-6' : 'gap-8'}`}
+          >
             {navItems.map((item) => (
               <NavLink
                 key={item.id || `${item.label}-${item.to}`}
@@ -75,6 +81,15 @@ export function Header() {
         )}
 
         <div className="flex items-center gap-3 shrink-0">
+          {canSeeAdmin && (
+            <Link
+              to="/admin"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-sm border border-primary-teal bg-teal-tint/70 px-3.5 py-2.5 font-label text-label-md text-teal-deep whitespace-nowrap hover:bg-primary-teal hover:text-white transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-deep"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Admin Panel</span>
+            </Link>
+          )}
           {showCta && (
             <Link
               to={settings.headerCtaTo || '/consultation'}
@@ -136,10 +151,21 @@ export function Header() {
                   )}
                 </NavLink>
               ))}
+              {canSeeAdmin && (
+                <Link
+                  to="/admin"
+                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-sm border border-primary-teal bg-teal-tint px-5 py-3 font-label text-label-lg text-teal-deep hover:bg-primary-teal hover:text-white transition-colors"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Admin Panel</span>
+                </Link>
+              )}
               {showCta && (
                 <Link
                   to={settings.headerCtaTo || '/consultation'}
-                  className="mt-4 inline-flex items-center justify-center rounded-sm bg-primary-navy px-5 py-3 font-label text-label-lg text-on-primary-navy hover:bg-teal-deep transition-colors"
+                  className={`${
+                    canSeeAdmin ? 'mt-2.5' : 'mt-4'
+                  } inline-flex items-center justify-center rounded-sm bg-primary-navy px-5 py-3 font-label text-label-lg text-on-primary-navy hover:bg-teal-deep transition-colors`}
                 >
                   {settings.headerCtaLabel}
                 </Link>
