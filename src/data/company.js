@@ -11,7 +11,7 @@ export const COMPANY_INFO = {
   // Update this single value to your exact purchased .com domain (no trailing slash)
   domain: 'https://solvuren.com',
   email: 'Hr@solvuren.com',
-  secondaryEmail: 'SamanthaJ@solvuren.com',
+  secondaryEmail: '',
   privacyEmail: 'Hr@solvuren.com',
   phone: '+1 (812) 223-7047',
   address: '2613 Violet Way, Columbus, IN 47201',
