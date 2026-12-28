@@ -67,7 +67,21 @@ export function Footer() {
                     {settings.phone}
                   </a>
                 ))}
-              {settings.address && <span>{settings.address}</span>}
+              {settings.address &&
+                (settings.address.includes('[') ? (
+                  <span>{settings.address}</span>
+                ) : (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      settings.address.trim()
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-on-primary-navy transition-colors"
+                  >
+                    {settings.address}
+                  </a>
+                ))}
             </div>
           </div>
 
